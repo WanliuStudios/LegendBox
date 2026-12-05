@@ -926,7 +926,7 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
     int ret;
 
     ret = bios_load_linear("roms/machines/kaitian2080/6iwmi.bin",
-                           0x00080000, 524288, 0); // 你改成了512KB，正确
+                           0x00100000 - 524288, 524288, 0);
 
     if (bios_only || !ret)
         return ret;
@@ -934,29 +934,34 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
     machine_at_common_init(model);
 
     pci_init(PCI_CONFIG_TYPE_1);
-    // 下面是参考隔壁 815E 主板的 PCI 插槽注册
+    /* i810T 是 GMCH 架构：北桥集成显示核心，物理上没有 AGP 插槽。 */
     pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
-    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
     pci_register_slot(0x1e, PCI_CARD_BRIDGE,      0, 0, 0, 0);
     pci_register_slot(0x1f, PCI_CARD_SOUTHBRIDGE, 1, 2, 8, 4);
     pci_register_slot(0x08, PCI_CARD_NORMAL,      1, 2, 3, 4);
     pci_register_slot(0x09, PCI_CARD_NORMAL,      2, 3, 4, 1);
     pci_register_slot(0x0A, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      4, 1, 2, 3);
 
-    /* ====== 核心设备：用 i815 和 ICH2 顶替 ====== */
-    // 1. 北桥：用 815EP 顶替 810T
-            device_add(&intel_810t_device);
-    // 2. 南桥：用 ICH2 (i810/815 时代通用的南桥)
-    device_add(&fdc37c93x_device); 
+    /* SPD 注册必须先于芯片组初始化：芯片组 reset 时由 SPD 模块填写
+       DRB（DRAM Row Boundaries），若 SPD 未就绪，BIOS 会读到错误的
+       内存容量并卡死在 POST C5（shadow copy）。 */
+    spd_register(SPD_TYPE_SDRAM, 0x3, 256);
 
-    // 3. Super I/O：GA-6IWMI 大概率用的是 Winbond W83627HF
-    // 如果你在 src/sio/ 里找不到这个名字，就把它注释掉，或者换成 nsc366_device
+    /* 芯片组（含北桥/内存控制器）。 */
+    device_add(&intel_810t_device);
 
-    // 4. Flash 芯片：512KB BIOS 对应 4Mbit Flash
-    device_add(&sst_flash_49lf004_device); 
-    
-    // 5. 初始化 SPD (内存)
-    intel_815ep_spd_init();                 
+    /* Super I/O。 */
+    device_add(&fdc37c93x_device);
+
+    /*
+     * 显示：真机的显示核心集成在 i810T GMCH 内部，VGA BIOS 打包在主板
+     * BIOS 里（已单独提取为 roms/machines/kaitian2080/6iwmi_vga.bin，
+     * PCI ID 8086:7121）。86Box 目前没有 i810 显示核心的实现，因此在
+     * 这里挂一个通用的 Bochs VBE SVGA 设备，让机器能够 POST 并输出
+     * 画面。等 i810 的显示实现到位后，把这里换掉即可。
+     */
+    device_add(&bochs_svga_device);
 
     return ret;
 }

@@ -3,6 +3,13 @@ CMakeUserPresets.json
 CMakeCache.txt
 CMakeFiles
 /build
+/build-debug
+/build-*
+
+# 本地临时文件
+*.bak
+Maki.md
+/doc/_ana/
 *.a
 /src/*.exe
 /src/86Box
