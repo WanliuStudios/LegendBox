@@ -2,7 +2,7 @@
  * 86Box    A hypervisor and IBM PC system emulator that specializes in
  *          running old operating systems and software designed for IBM
  *          PC systems and compatibles from 1981 through fairly recent
- *          system designs based on the PCI bus.
+ *          sys#define tem designs based on the PCI bus.
  *
  *          This file is part of the 86Box distribution.
  *
@@ -29,6 +29,7 @@
 #include <86box/pci.h>
 #include <86box/plat_fallthrough.h>
 #include <86box/plat_unused.h>
+#define AGP_BRIDGE_INTEL_815EP 0x80861131
 
 #define PCI_BRIDGE_DEC_21150   0x10110022
 #define PCI_BRIDGE_INTEL_ICH2  0x8086244e
@@ -39,7 +40,7 @@
 #define AGP_BRIDGE_INTEL_440LX 0x80867181
 #define AGP_BRIDGE_INTEL_440BX 0x80867191
 #define AGP_BRIDGE_INTEL_440GX 0x808671a1
-#define AGP_BRIDGE_INTEL_815EP 0x80861131
+#define AGP_BRIDGE_INTEL_810   0x80867124
 #define AGP_BRIDGE_INTEL_845   0x80861a31
 #define AGP_BRIDGE_INTEL_845E  (((uintptr_t) 0x11 << 32) | AGP_BRIDGE_INTEL_845)
 #define AGP_BRIDGE_VIA_597     0x11068597
@@ -148,7 +149,7 @@ pci_bridge_write(int func, int addr, UNUSED(int len), uint8_t val, void *priv)
             if (AGP_BRIDGE_INTEL(dev->local)) {
                 if (dev->local == AGP_BRIDGE_INTEL_440BX)
                     val &= 0x1f;
-                else if (dev->local == AGP_BRIDGE_INTEL_815EP)
+                else if (dev->local == AGP_BRIDGE_INTEL_810)
                     val &= 0x17;
                 else if (AGP_BRIDGE_845(dev->local))
                     val &= 0x07;

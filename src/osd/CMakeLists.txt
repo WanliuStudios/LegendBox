@@ -26,4 +26,4 @@ target_include_directories(osd PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/imgui
 )
 
-target_link_libraries(PCBox osd)
+target_link_libraries(LegendBox osd)

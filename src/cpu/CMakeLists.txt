@@ -41,7 +41,7 @@ if(AMD_K5)
 
     if(DYNAREC)
         add_library(ctk5 OBJECT codegen_timing_k5.c)
-        target_link_libraries(PCBox ctk5)
+        target_link_libraries(LegendBox ctk5)
     endif()
 
 endif()
@@ -80,4 +80,4 @@ if(DYNAREC)
 endif()
 
 add_subdirectory(softfloat3e)
-target_link_libraries(PCBox softfloat3e)
+target_link_libraries(LegendBox softfloat3e)

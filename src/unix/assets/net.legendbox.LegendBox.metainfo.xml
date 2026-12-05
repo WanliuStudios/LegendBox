@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop">
-    <id>net.86box.86Box</id>
+    <id>net.legendbox.LegendBox</id>
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-2.0-or-later</project_license>
-    <name>86Box</name>
+    <name>LegendBox</name>
     <developer_name>86Box developers</developer_name>
     <summary>An emulator for classic IBM PC clones</summary>
     <categories>
       <category>Emulator</category>
     </categories>
-    <launchable type="desktop-id">net.86box.86Box.desktop</launchable>
+    <launchable type="desktop-id">net.legendbox.LegendBox.desktop</launchable>
     <releases>
       <release version="7.0" date="2026-06-20"/>
     </releases>
@@ -34,5 +34,5 @@
         <image type="source">https://raw.githubusercontent.com/86Box/86Box/master/src/unix/assets/screenshots/86Box.png</image>
       </screenshot>
     </screenshots>
-    <url type="homepage">https://86box.net</url>
+    <url type="homepage">https://github.com/WanliuStudios/LegendBox</url>
 </component>

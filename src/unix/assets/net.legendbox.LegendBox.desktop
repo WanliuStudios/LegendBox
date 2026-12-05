@@ -1,9 +1,9 @@
 [Desktop Entry]
-Name=86Box
+Name=LegendBox
 GenericName=Classic PC emulator
-Comment=An emulator for classic IBM PC clones
-Exec=86Box
-Icon=net.86box.86Box
+Comment=LEGEND (pre-Lenovo) PC emulator
+Exec=LegendBox
+Icon=net.legendbox.LegendBox
 Terminal=false
 Type=Application
 Categories=System;Emulator;

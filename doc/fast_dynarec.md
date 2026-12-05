@@ -1,6 +1,6 @@
 # Fast Dynamic Recompiler
 
-This document describes the new optional dynamic recompiler that sacrifices timing accuracy for speed, added as part of PCBox roadmap.
+This document describes the new optional dynamic recompiler that sacrifices timing accuracy for speed, added as part of LegendBox roadmap.
 
 ## Overview
 

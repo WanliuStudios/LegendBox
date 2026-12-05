@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>PCBox</string>
+   <string>LegendBox</string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <property name="sizePolicy">
@@ -630,7 +630,7 @@
   </action>
   <action name="actionAbout_86Box">
    <property name="text">
-    <string>&amp;About PCBox…</string>
+    <string>&amp;About LegendBox…</string>
    </property>
    <property name="menuRole">
     <enum>QAction::AboutRole</enum>

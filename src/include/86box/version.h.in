@@ -53,7 +53,7 @@
 #define COPYRIGHT_YEAR "@EMU_COPYRIGHT_YEAR@"
 
 /* Web URL info. */
-#define EMU_SITE       "pcbox-emu.xyz"
+#define EMU_SITE       "github.com/WanliuStudios/LegendBox"
 #define EMU_SITE_W     LSTR(EMU_SITE)
 #if defined(RELEASE_BUILD) || defined(BETA_BUILD)
 # define EMU_ROMS_URL  "https://github.com/@CMAKE_PROJECT_NAME@/roms/releases/v@CMAKE_PROJECT_VERSION_MAJOR@.@CMAKE_PROJECT_VERSION_MINOR@" EMU_VERSION_ROMS_SUFFIX

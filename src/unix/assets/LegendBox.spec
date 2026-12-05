@@ -1,28 +1,28 @@
-# Fedora RPM spec file for PCBox including roms
+# Fedora RPM spec file for LegendBox including roms
 #
 # To create RPM files from this spec file, run the following commands:
 #  sudo dnf install rpm-build
 #  mkdir -p ~/rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 #
-# copy this 86Box.spec file to ~/rpmbuild/SPECS and run the following commands:
+# copy this LegendBox.spec file to ~/rpmbuild/SPECS and run the following commands:
 #  cd ~/rpmbuild
-#  sudo dnf builddep SPECS/PCBox.spec
-#  rpmbuild --undefine=_disable_source_fetch -ba SPECS/PCBox.spec
+#  sudo dnf builddep SPECS/LegendBox.spec
+#  rpmbuild --undefine=_disable_source_fetch -ba SPECS/LegendBox.spec
 #
 # After a successful build, you can install the RPMs as follows:
-#  sudo dnf install RPMS/$(uname -m)/86Box-3* RPMS/noarch/86Box-roms*
+#  sudo dnf install RPMS/$(uname -m)/LegendBox-* RPMS/noarch/LegendBox-roms*
 
 %global romver 7.0
 
-Name:		PCBox
+Name:		LegendBox
 Version:	7.0
 Release:	1%{?dist}
-Summary:	Classic PC emulator
+Summary:	LEGEND PC emulator
 License:	GPLv2+
-URL:		https://pcbox-emu.xyz/
+URL:		https://github.com/WanliuStudios/LegendBox
 
-Source0:	https://github.com/PCBox/PCBox/archive/refs/tags/v%{version}.tar.gz
-Source1:	https://github.com/PCBox/roms/archive/refs/tags/v%{romver}.zip
+Source0:	https://github.com/WanliuStudios/LegendBox/archive/refs/tags/v%{version}.tar.gz
+Source1:	https://github.com/86Box/roms/archive/refs/tags/v%{romver}.zip
 
 BuildRequires: cmake
 BuildRequires: desktop-file-utils
@@ -49,24 +49,23 @@ BuildRequires: SDL2-devel
 
 Requires: hicolor-icon-theme
 Requires: fluid-soundfont-gm
-Requires: PCBox-roms
+Requires: LegendBox-roms
 
 %description
-PCBox is a hypervisor and IBM PC system emulator that specializes in
-running old operating systems and software designed for IBM
-PC systems and compatibles from 1981 through fairly recent
-system designs based on the PCI bus.
+LegendBox is a low-level LEGEND PC emulator based on 86Box. It focuses on
+faithfully reproducing LEGEND machines - the brand used by Lenovo before it
+was renamed to Lenovo - while retaining the accuracy of the 86Box core.
 
 It supports various models of PCs, graphics and sound cards, and CPUs.
 
 %package	roms
-Summary:	ROMs for use with PCBox
+Summary:	ROMs for use with LegendBox
 Version:	%{romver}
 License:	Proprietary
 BuildArch:	noarch
 
 %description	roms
-Collection of ROMs for use with PCBox.
+Collection of ROMs for use with LegendBox.
 
 %prep
 %autosetup -p1 -a1
@@ -110,7 +109,7 @@ popd
 # files part of the main package
 %files
 %license COPYING
-%{_bindir}/PCBox
+%{_bindir}/LegendBox
 %{_datadir}/applications/net.86box.86Box.desktop
 %{_metainfodir}/net.86box.86Box.metainfo.xml
 %{_datadir}/icons/hicolor/*/apps/net.86box.86Box.png

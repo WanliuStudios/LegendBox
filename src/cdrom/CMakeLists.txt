@@ -34,14 +34,14 @@ add_library(cdrom OBJECT
 )
 target_link_libraries(cdrom chdr-static)
 if(NOT WIN32)
-	target_include_directories(PCBox PRIVATE PkgConfig::SNDFILE)
+	target_include_directories(LegendBox PRIVATE PkgConfig::SNDFILE)
 endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "FreeBSD")
 	target_include_directories(cdrom PRIVATE /usr/local/include)
 endif()
-target_link_libraries(PCBox PkgConfig::SNDFILE)
+target_link_libraries(LegendBox PkgConfig::SNDFILE)
 
 if (WIN32)
     # MSYS2
-    target_link_libraries(PCBox -static ${SNDFILE_STATIC_LIBRARIES})
+    target_link_libraries(LegendBox -static ${SNDFILE_STATIC_LIBRARIES})
 endif()

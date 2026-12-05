@@ -39,10 +39,10 @@ if(MUNT_EXTERNAL)
     list(APPEND VCPKG_MANIFEST_FEATURES "munt")
 endif()
 
-project(PCBox
+project(LegendBox
     VERSION 7.0
     DESCRIPTION "Emulator of x86-based systems"
-    HOMEPAGE_URL "https://pcbox-emu.xyz/"
+    HOMEPAGE_URL "https://github.com/WanliuStudios/LegendBox"
     LANGUAGES C CXX)
 
 if (NOT (CMAKE_SIZEOF_VOID_P STREQUAL "8"))

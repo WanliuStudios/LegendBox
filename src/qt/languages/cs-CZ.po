@@ -252,8 +252,8 @@ msgstr "Ná&pověda"
 msgid "&Documentation…"
 msgstr "&Dokumentace…"
 
-msgid "&About PCBox…"
-msgstr "&O programu PCBox…"
+msgid "&About LegendBox…"
+msgstr "&O programu LegendBox…"
 
 msgid "&New image…"
 msgstr "&Nový obraz…"
@@ -1084,8 +1084,8 @@ msgstr "Obrazy magnetického toku"
 msgid "Are you sure you want to hard reset the emulated machine?"
 msgstr "Opravdu chcete resetovat emulovaný počítač?"
 
-msgid "Are you sure you want to exit PCBox?"
-msgstr "Opravdu chcete ukončit PCBox?"
+msgid "Are you sure you want to exit LegendBox?"
+msgstr "Opravdu chcete ukončit LegendBox?"
 
 msgid "Unable to initialize Ghostscript. %1 is required for automatic conversion of PostScript files to PDF.\n\nAny documents sent to the generic PostScript printer will be saved as PostScript (.ps) files."
 msgstr ""
@@ -1112,8 +1112,8 @@ msgstr "&MO %1 (%2): %3"
 msgid "MO images"
 msgstr "Obrazy MO"
 
-msgid "Welcome to PCBox!"
-msgstr "Vítejte v programu PCBox!"
+msgid "Welcome to LegendBox!"
+msgstr "Vítejte v programu LegendBox!"
 
 msgid "Internal device"
 msgstr "Vestavěné zařízení"
@@ -1813,8 +1813,8 @@ msgstr "Automaticky pozastavit při zobrazení dialogových oken"
 msgid "WinBox is no longer supported"
 msgstr "WinBox již není podporován"
 
-msgid "Development of the WinBox manager stopped in 2022 due to a lack of maintainers. As we direct our efforts towards making PCBox even better, we have made the decision to no longer support WinBox as a manager.\n\nNo further updates will be provided through WinBox, and you may encounter incorrect behavior should you continue using it with newer versions of PCBox. Any bug reports related to WinBox behavior will be closed as invalid.\n\nGo to 86box.net for a list of other managers you can use."
-msgstr "Vývoj manažéru WinBox skončil v roce 2022 kvůli nedostatku vývojářů. Jelikož směřujeme naše úsilí k tomu, abychom udělali PCBox ještě lepší, rozhodli jsme se dále nepodporovat WinBox jakožto manažér.\n\nŽádné další aktualizace nebudou skrze WinBox nabízeny a můžete se setkat s nesprávným chováním při běhu s novejšími verzemi emulátoru PCBox. Jakékoliv nahlášené chyby související s manažérem WinBox budou řešeny jako neplatné.\n\nVizte 86box.net pro seznam jiných manažérů, které můžete používat."
+msgid "Development of the WinBox manager stopped in 2022 due to a lack of maintainers. As we direct our efforts towards making LegendBox even better, we have made the decision to no longer support WinBox as a manager.\n\nNo further updates will be provided through WinBox, and you may encounter incorrect behavior should you continue using it with newer versions of LegendBox. Any bug reports related to WinBox behavior will be closed as invalid.\n\nGo to 86box.net for a list of other managers you can use."
+msgstr "Vývoj manažéru WinBox skončil v roce 2022 kvůli nedostatku vývojářů. Jelikož směřujeme naše úsilí k tomu, abychom udělali LegendBox ještě lepší, rozhodli jsme se dále nepodporovat WinBox jakožto manažér.\n\nŽádné další aktualizace nebudou skrze WinBox nabízeny a můžete se setkat s nesprávným chováním při běhu s novejšími verzemi emulátoru LegendBox. Jakékoliv nahlášené chyby související s manažérem WinBox budou řešeny jako neplatné.\n\nVizte 86box.net pro seznam jiných manažérů, které můžete používat."
 
 msgid "Generate"
 msgstr "Generovat"

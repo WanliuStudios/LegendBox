@@ -252,8 +252,8 @@ msgstr "Aj&uda"
 msgid "&Documentation…"
 msgstr "&Documentació…"
 
-msgid "&About PCBox…"
-msgstr "&Quant al PCBox…"
+msgid "&About LegendBox…"
+msgstr "&Quant al LegendBox…"
 
 msgid "&New image…"
 msgstr "&Nova imatge…"
@@ -1079,8 +1079,8 @@ msgstr "Imatges de fluix"
 msgid "Are you sure you want to hard reset the emulated machine?"
 msgstr "Esteu segurs de que voleu fer una reinicialització completa de la màquina emulada?"
 
-msgid "Are you sure you want to exit PCBox?"
-msgstr "Esteu segurs de que voleu tancar al PCBox?"
+msgid "Are you sure you want to exit LegendBox?"
+msgstr "Esteu segurs de que voleu tancar al LegendBox?"
 
 msgid "Unable to initialize Ghostscript. %1 is required for automatic conversion of PostScript files to PDF.\n\nAny documents sent to the generic PostScript printer will be saved as PostScript (.ps) files."
 msgstr "No fou possible inicialitzar el Ghostscript. %1 és imprescindible per la conversió automàtica de fitxers PostScript a PDF.\n\nQualsevol document enviat a la impressora genèrica PostScript es desarà com a fitxer PostScript (.ps)."
@@ -1097,8 +1097,8 @@ msgstr "&MO %1 (%2): %3"
 msgid "MO images"
 msgstr "Imatges de MO"
 
-msgid "Welcome to PCBox!"
-msgstr "Benvinguts al PCBox!"
+msgid "Welcome to LegendBox!"
+msgstr "Benvinguts al LegendBox!"
 
 msgid "Internal device"
 msgstr "Dispositiu intern"
@@ -1776,8 +1776,8 @@ msgstr ""
 msgid "WinBox is no longer supported"
 msgstr "El WinBox ja no és suportat"
 
-msgid "Development of the WinBox manager stopped in 2022 due to a lack of maintainers. As we direct our efforts towards making PCBox even better, we have made the decision to no longer support WinBox as a manager.\n\nNo further updates will be provided through WinBox, and you may encounter incorrect behavior should you continue using it with newer versions of PCBox. Any bug reports related to WinBox behavior will be closed as invalid.\n\nGo to 86box.net for a list of other managers you can use."
-msgstr "El desenvolupament de l'administrador WinBox es va aturar el 2022 per la manca de mantenidors. Com que ara dirigim els nostres esforços a fer PCBox encara millor, hem pres la decisió de no suportar més el WinBox com a administrador.\n\nNo es proporcionaran més actualitzacions a través del WinBox, i podríeu trobar un comportament incorrecte si continua utilitzant amb versions más noves del PCBox. Qualsevol report de error relacionat amb el comportament del WinBox serà tancat com a invàlid.\n\nAneu a 86box.net per a una llista d'altres administradors que podeu utilitzar."
+msgid "Development of the WinBox manager stopped in 2022 due to a lack of maintainers. As we direct our efforts towards making LegendBox even better, we have made the decision to no longer support WinBox as a manager.\n\nNo further updates will be provided through WinBox, and you may encounter incorrect behavior should you continue using it with newer versions of LegendBox. Any bug reports related to WinBox behavior will be closed as invalid.\n\nGo to 86box.net for a list of other managers you can use."
+msgstr "El desenvolupament de l'administrador WinBox es va aturar el 2022 per la manca de mantenidors. Com que ara dirigim els nostres esforços a fer LegendBox encara millor, hem pres la decisió de no suportar més el WinBox com a administrador.\n\nNo es proporcionaran més actualitzacions a través del WinBox, i podríeu trobar un comportament incorrecte si continua utilitzant amb versions más noves del LegendBox. Qualsevol report de error relacionat amb el comportament del WinBox serà tancat com a invàlid.\n\nAneu a 86box.net per a una llista d'altres administradors que podeu utilitzar."
 
 msgid "Generate"
 msgstr "Genera"
@@ -1899,8 +1899,8 @@ msgstr "<html><head/><body><p>En escollir imatges de mitjans (CD-ROM, disquet, e
 msgid "This machine might have been moved or copied."
 msgstr "Aquesta màquina pot haver estat moguda o bé copiada."
 
-msgid "In order to ensure proper networking functionality, PCBox needs to know if this machine was moved or copied.\n\nSelect \"I Copied It\" if you are not sure."
-msgstr "Per garantir la funcionalitat adequada de la xarxa, el PCBox ha de saber si aquesta màquina s'ha mogut o bé copiat.\n\nSi no esteu segurs, escolliu \"La vaig copiar\"."
+msgid "In order to ensure proper networking functionality, LegendBox needs to know if this machine was moved or copied.\n\nSelect \"I Copied It\" if you are not sure."
+msgstr "Per garantir la funcionalitat adequada de la xarxa, el LegendBox ha de saber si aquesta màquina s'ha mogut o bé copiat.\n\nSi no esteu segurs, escolliu \"La vaig copiar\"."
 
 msgid "I Moved It"
 msgstr "L'he moguda"
@@ -1908,8 +1908,8 @@ msgstr "L'he moguda"
 msgid "I Copied It"
 msgstr "L'he copiada"
 
-msgid "PCBox Monitor #%1"
-msgstr "Monitor del PCBox %1"
+msgid "LegendBox Monitor #%1"
+msgstr "Monitor del LegendBox %1"
 
 msgid "No MCA devices."
 msgstr "Cap dispositiu MCA."
@@ -1947,8 +1947,8 @@ msgstr "Sòcol VDE:"
 msgid "TAP Bridge Device:"
 msgstr "Dispositiu pont TAP:"
 
-msgid "PCBox Unit Tester"
-msgstr "Comprovador d'unitats del PCBox"
+msgid "LegendBox Unit Tester"
+msgstr "Comprovador d'unitats del LegendBox"
 
 msgid "Novell NetWare 2.x Key Card"
 msgstr "Targeta de clau per al Novell NetWare 2.x"
@@ -2382,8 +2382,8 @@ msgstr "Codec"
 msgid "GUS type"
 msgstr "Tipus de GUS"
 
-msgid "Enable 0x04 \"Exit PCBox\" command"
-msgstr "Activa ordre 0x04 \"Surt de PCBox\""
+msgid "Enable 0x04 \"Exit LegendBox\" command"
+msgstr "Activa ordre 0x04 \"Surt de LegendBox\""
 
 msgid "Display type"
 msgstr "Tipus de pantalla"

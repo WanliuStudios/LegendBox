@@ -38,12 +38,12 @@
 #define SCREEN_RES_Y 480
 
 /* Filename and pathname info. */
-#define CONFIG_FILE        "86box.cfg"
-#define GLOBAL_CONFIG_FILE "86box_global.cfg"
+#define CONFIG_FILE        "legendbox.cfg"
+#define GLOBAL_CONFIG_FILE "legendbox_global.cfg"
 #define NVR_PATH           "nvr"
 #define SCREENSHOT_PATH    "screenshots"
 #define VMM_PATH		   "Virtual Machines"
-#define VMM_PATH_WINDOWS   "86Box VMs"
+#define VMM_PATH_WINDOWS   "LegendBox VMs"
 
 /* Recently used images */
 #define MAX_PREV_IMAGES    10

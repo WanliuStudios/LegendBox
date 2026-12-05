@@ -60,7 +60,7 @@ extern void exec386_dynarec_dyn(void);
 /*
  * Fast dynamic recompiler - sacrifices timing accuracy for speed.
  *
- * This is a NEW optional recompiler (as requested in PCBox roadmap).
+ * This is a NEW optional recompiler (as requested in LegendBox roadmap).
  * It reuses the existing block cache and code generation infrastructure
  * but replaces the precise cycle-accurate execution loop with a fast,
  * coarse-grained loop.

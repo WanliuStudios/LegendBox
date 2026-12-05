@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   cut-release:
-    if: github.repository == 'PCBox/PCBox'
+    if: github.repository == 'WanliuStudios/LegendBox'
     name: "Create Tag and Release"
     runs-on: ubuntu-latest
     outputs:
@@ -73,7 +73,7 @@ jobs:
 
   # Upload the Artifacts
   upload_artifacts:
-    if: github.repository == 'PCBox/PCBox'
+    if: github.repository == 'WanliuStudios/LegendBox'
     needs:
       - cut-release
     name: "Upload Artifacts"
@@ -99,8 +99,8 @@ jobs:
         run: |
           TAG_VAL=${{needs.cut-release.outputs.new_tag}}
           echo "TAG_VAL=${TAG_VAL}"
-          gh release list --repo PCBox/PCBox
-          gh release upload "${TAG_VAL}" ${{ github.WORKSPACE }}/ci-artifacts/PCBox*/PCBox.exe  --repo PCBox/PCBox --clobber
+          gh release list --repo WanliuStudios/LegendBox
+          gh release upload "${TAG_VAL}" ${{ github.WORKSPACE }}/ci-artifacts/LegendBox*/LegendBox.exe  --repo WanliuStudios/LegendBox --clobber
 
       - name: Publish Release
         env:
@@ -108,7 +108,7 @@ jobs:
         run: |
           TAG_VAL=${{needs.cut-release.outputs.new_tag}}
           echo "TAG_VAL=${TAG_VAL}"
-          gh release edit ${TAG_VAL} --draft=false --repo PCBox/PCBox
+          gh release edit ${TAG_VAL} --draft=false --repo WanliuStudios/LegendBox
 
       - uses: actions/setup-node@v4
         with:

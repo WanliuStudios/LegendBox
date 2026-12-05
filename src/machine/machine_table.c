@@ -44,6 +44,7 @@
 
 const machine_filter_t machine_types[] = {
     { "None",                             MACHINE_TYPE_NONE        },
+    { "[1896] 478SSX",                    MACHINE_TYPE_TEST        },
     { "[1979] 8088",                      MACHINE_TYPE_8088        },
     { "[1978] 8086",                      MACHINE_TYPE_8086        },
     { "[1982] 80286",                     MACHINE_TYPE_286         },
@@ -120,6 +121,7 @@ const machine_filter_t machine_chipsets[] = {
     { "Intel 440BX",                MACHINE_CHIPSET_INTEL_440BX         },
     { "Intel 440ZX",                MACHINE_CHIPSET_INTEL_440ZX         },
     { "Intel 440GX",                MACHINE_CHIPSET_INTEL_440GX         },
+    { "Intel i810T",                MACHINE_CHIPSET_INTEL_I810T         },
     { "Intel i815EP",               MACHINE_CHIPSET_INTEL_I815EP        },
     { "Intel i845",                 MACHINE_CHIPSET_INTEL_I845          },
     { "Intel i845E",                MACHINE_CHIPSET_INTEL_I845E         },
@@ -204,6 +206,55 @@ const machine_filter_t machine_chipsets[] = {
 
 const machine_t machines[] = {
     // clang-format off
+    /* 478SSX Test Machines */
+    {
+        .name              = "[i810T] Lenovo Kaitian 2080 (Gigabyte GA-6IWMI)",
+        .internal_name     = "lenovo_kaitian_2080",
+        .type              = MACHINE_TYPE_TEST,
+        .chipset           = MACHINE_CHIPSET_INTEL_I810T,
+        .init              = machine_lenovo_kaitian_2080_init,
+        .p1_handler        = NULL,
+        .gpio_handler      = NULL,
+        .available_flag    = MACHINE_AVAILABLE,
+        .gpio_acpi_handler = NULL,
+        .cpu               = {
+            .package       = CPU_PKG_SOCKET370,
+            .block         = CPU_BLOCK_NONE,
+            .min_bus       = 66666666,
+            .max_bus       = 133333333,
+            .min_voltage   = 1300,
+            .max_voltage   = 3500,
+            .min_multi     = 1.5,
+            .max_multi     = 8.0,
+        },
+        .bus_flags = MACHINE_PS2_NOISA,
+        .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_USB | MACHINE_SOUND | MACHINE_VIDEO,
+        .ram       = {
+            .min = 8192,
+            .max = 524288,
+            .step = 8192
+        },
+        .nvrmask           = 255,
+        .jumpered_ecp_dma  = 0,
+        .default_jumpered_ecp_dma = 1,
+        .kbc_device        = NULL,
+        .kbc_params        = 0x00000000,
+        .nvr_device        = &nvr_at_device,
+        .nvr_params        = NVR_AT,
+        .sio_device        = NULL,
+        .sio_params        = 0x00000000,
+        .kbc_p1            = 0x00000cf0,
+        .gpio              = 0xffffffff,
+        .gpio_acpi         = 0xffffffff,
+        .device            = NULL,
+        .kbd_device        = NULL,
+        .fdc_device        = NULL,
+        .vid_device        = NULL,
+        .snd_device        = NULL,
+        .net_device        = NULL,
+        .aliases           = { "Lenovo Kaitian 2080", "GA-6IWMI", "" }
+    },
+    
     /* 8088 Machines */
     {
         .name              = "[8088] IBM PC (1981)",

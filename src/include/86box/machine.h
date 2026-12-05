@@ -183,6 +183,7 @@
 
 enum {
     MACHINE_TYPE_NONE       = 0,
+    MACHINE_TYPE_TEST,
     MACHINE_TYPE_8088,
     MACHINE_TYPE_8086,
     MACHINE_TYPE_286,
@@ -262,6 +263,7 @@ enum {
     MACHINE_CHIPSET_INTEL_440BX,
     MACHINE_CHIPSET_INTEL_440ZX,
     MACHINE_CHIPSET_INTEL_440GX,
+    MACHINE_CHIPSET_INTEL_I810T,
     MACHINE_CHIPSET_INTEL_I815EP,
     MACHINE_CHIPSET_INTEL_I845,
     MACHINE_CHIPSET_OPTI_283,
@@ -437,6 +439,8 @@ extern const device_t *machine_get_fdc_device(int m);
 extern const device_t *machine_get_vid_device(int m);
 extern const device_t *machine_get_snd_device(int m);
 extern const device_t *machine_get_net_device(int m);
+extern const device_t intel_810_device;
+extern const device_t intel_810t_device;
 #endif
 extern const char *    machine_get_internal_name_ex(int m);
 extern const char *    machine_get_nvr_name_ex(int m);
@@ -1545,6 +1549,9 @@ extern int             machine_at_em440_init(const machine_t *);
 
 /* i440ZX */
 extern int             machine_at_63a1_init(const machine_t *);
+
+/* i810T */
+extern int machine_lenovo_kaitian_2080_init(const machine_t *);
 
 /* i815EP */
 extern int machine_at_m6tsl_init(const machine_t *);

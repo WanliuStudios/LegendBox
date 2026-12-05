@@ -254,8 +254,8 @@ msgstr "&Допомога"
 msgid "&Documentation…"
 msgstr "&Документація…"
 
-msgid "&About PCBox…"
-msgstr "&Про програму PCBox…"
+msgid "&About LegendBox…"
+msgstr "&Про програму LegendBox…"
 
 msgid "&New image…"
 msgstr "&Новий образ…"
@@ -1082,8 +1082,8 @@ msgstr "Образи Flux"
 msgid "Are you sure you want to hard reset the emulated machine?"
 msgstr "Ви впевнені, що хочете виконати холодне перезавантаження емульованої машини?"
 
-msgid "Are you sure you want to exit PCBox?"
-msgstr "Ви впевнені, що хочете вийти з PCBox?"
+msgid "Are you sure you want to exit LegendBox?"
+msgstr "Ви впевнені, що хочете вийти з LegendBox?"
 
 msgid "Unable to initialize Ghostscript. %1 is required for automatic conversion of PostScript files to PDF.\n\nAny documents sent to the generic PostScript printer will be saved as PostScript (.ps) files."
 msgstr "Неможливо ініціалізувати Ghostscript. %1 потрібно для автоматичного перетворення файлів PostScript в PDF.\n\nВсі документи, відправлені на загальний принтер PostScript, будуть збережені у вигляді файлів PostScript (.ps)."
@@ -1100,8 +1100,8 @@ msgstr "&Магнітооптичний %1 (%2): %3"
 msgid "MO images"
 msgstr "Образи магнітооптичних дисків"
 
-msgid "Welcome to PCBox!"
-msgstr "Ласкаво просимо в PCBox!"
+msgid "Welcome to LegendBox!"
+msgstr "Ласкаво просимо в LegendBox!"
 
 msgid "Internal device"
 msgstr "Вбудований пристрій"
@@ -1784,8 +1784,8 @@ msgstr ""
 msgid "WinBox is no longer supported"
 msgstr "WinBox більше не підтримується"
 
-msgid "Development of the WinBox manager stopped in 2022 due to a lack of maintainers. As we direct our efforts towards making PCBox even better, we have made the decision to no longer support WinBox as a manager.\n\nNo further updates will be provided through WinBox, and you may encounter incorrect behavior should you continue using it with newer versions of PCBox. Any bug reports related to WinBox behavior will be closed as invalid.\n\nGo to PCBox.net for a list of other managers you can use."
-msgstr "Розробку менеджера WinBox було припинено у 2022 році через брак супровідників. Оскільки ми спрямовуємо наші зусилля на те, щоб зробити PCBox ще кращим, ми прийняли рішення більше не підтримувати WinBox як менеджер.\n\nБільше ніяких оновлень не буде надаватися через WinBox, і ви можете зіткнутися з некоректною поведінкою, якщо продовжите використовувати його з новими версіями PCBox. Будь-які повідомлення про помилки, пов'язані з поведінкою WinBox, будуть закриті як недійсні.\n\nПерейдіть на PCBox.net для отримання списку інших менеджерів, які ви можете використовувати."
+msgid "Development of the WinBox manager stopped in 2022 due to a lack of maintainers. As we direct our efforts towards making LegendBox even better, we have made the decision to no longer support WinBox as a manager.\n\nNo further updates will be provided through WinBox, and you may encounter incorrect behavior should you continue using it with newer versions of LegendBox. Any bug reports related to WinBox behavior will be closed as invalid.\n\nGo to github.com/WanliuStudios/LegendBox for a list of other managers you can use."
+msgstr "Розробку менеджера WinBox було припинено у 2022 році через брак супровідників. Оскільки ми спрямовуємо наші зусилля на те, щоб зробити LegendBox ще кращим, ми прийняли рішення більше не підтримувати WinBox як менеджер.\n\nБільше ніяких оновлень не буде надаватися через WinBox, і ви можете зіткнутися з некоректною поведінкою, якщо продовжите використовувати його з новими версіями LegendBox. Будь-які повідомлення про помилки, пов'язані з поведінкою WinBox, будуть закриті як недійсні.\n\nПерейдіть на github.com/WanliuStudios/LegendBox для отримання списку інших менеджерів, які ви можете використовувати."
 
 msgid "Generate"
 msgstr "Згенерувати"

@@ -16,9 +16,9 @@
  */
 
 /* ['main builds', 'branch builds'] */
-def repository = ['https://github.com/PCBox/PCBox.git', scm.userRemoteConfigs[0].url]
-def commitBrowser = ['https://github.com/PCBox/PCBox/commit/%s', null]
-def branch = ['pcbox', scm.branches[0].name]
+def repository = ['https://github.com/WanliuStudios/LegendBox.git', scm.userRemoteConfigs[0].url]
+def commitBrowser = ['https://github.com/WanliuStudios/LegendBox/commit/%s', null]
+def branch = ['legendbox', scm.branches[0].name]
 def buildType = ['alpha', 'alpha']
 def tarballFlags = ['', '-t']
 def buildBranch = env.JOB_BASE_NAME.contains('-') ? 1 : 0

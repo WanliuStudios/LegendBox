@@ -131,7 +131,7 @@ RendererStack::RendererStack(QWidget *parent, int monitor_index)
     }
 #if defined __unix__ && !defined __HAIKU__
     memset(auto_mouse_type, 0, sizeof(auto_mouse_type));
-    mousedata.mouse_type = getenv("EMUPCBOX_MOUSE");
+    mousedata.mouse_type = getenv("EMULEGEND_BOX_MOUSE");
     if (!mousedata.mouse_type || (mousedata.mouse_type[0] == '\0') || !stricmp(mousedata.mouse_type, "auto")) {
         if (QApplication::platformName().contains("wayland"))
             strcpy(auto_mouse_type, "wayland");

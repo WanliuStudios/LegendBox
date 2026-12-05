@@ -253,8 +253,8 @@ msgstr "Pomo&c"
 msgid "&Documentation…"
 msgstr "&Dokumentacja…"
 
-msgid "&About PCBox…"
-msgstr "&O PCBoxie…"
+msgid "&About LegendBox…"
+msgstr "&O LegendBoxie…"
 
 msgid "&New image…"
 msgstr "&Nowy obraz…"
@@ -1081,8 +1081,8 @@ msgstr "Obrazy flux"
 msgid "Are you sure you want to hard reset the emulated machine?"
 msgstr "Czy na pewno chcesz wykonać twardy reset emulowanej maszyny?"
 
-msgid "Are you sure you want to exit PCBox?"
-msgstr "Czy na pewno chcesz zakończyć PCBox?"
+msgid "Are you sure you want to exit LegendBox?"
+msgstr "Czy na pewno chcesz zakończyć LegendBox?"
 
 msgid "Unable to initialize Ghostscript. %1 is required for automatic conversion of PostScript files to PDF.\n\nAny documents sent to the generic PostScript printer will be saved as PostScript (.ps) files."
 msgstr "Nie można zainicjować Ghostscriptu. %1 jest wymagany do automatycznej konwersji plików PostScript do PDF.\n\nDokumenty wysłane do generycznej drukarki PostScript zostaną zapisane jako pliki PostScript (.ps)."
@@ -1099,8 +1099,8 @@ msgstr "&MO %1 (%2): %3"
 msgid "MO images"
 msgstr "Obrazy MO"
 
-msgid "Welcome to PCBox!"
-msgstr "Witamy w PCBoxie!"
+msgid "Welcome to LegendBox!"
+msgstr "Witamy w LegendBoxie!"
 
 msgid "Internal device"
 msgstr "Urządzenie wewnętrzne"
@@ -1782,8 +1782,8 @@ msgstr "Automatycznie pauzuj na oknach dialogowych"
 msgid "WinBox is no longer supported"
 msgstr "WinBox nie jest już wspierany"
 
-msgid "Development of the WinBox manager stopped in 2022 due to a lack of maintainers. As we direct our efforts towards making PCBox even better, we have made the decision to no longer support WinBox as a manager.\n\nNo further updates will be provided through WinBox, and you may encounter incorrect behavior should you continue using it with newer versions of PCBox. Any bug reports related to WinBox behavior will be closed as invalid.\n\nGo to 86box.net for a list of other managers you can use."
-msgstr "Menedżer WinBox przestał być rozwijany w 2022 roku z powodu braku opiekunów. Ponieważ kierujemy nasze wysiłki na uczynienie PCBox jeszcze lepszym, podjęliśmy decyzję o zaprzestaniu wspierania WinBox jako menedżera.\n\nŻadne dalsze aktualizacje nie będą dostarczane za pośrednictwem WinBoxa i możesz napotkać nieprawidłowe zachowanie, jeśli będziesz go nadal używać z nowszymi wersjami PCBox. Wszelkie zgłoszenia błędów związane z działaniem WinBox zostaną zamknięte jako nieważne.\n\nLista innych menedżerów, z których można korzystać, znajduje się na stronie 86box.net."
+msgid "Development of the WinBox manager stopped in 2022 due to a lack of maintainers. As we direct our efforts towards making LegendBox even better, we have made the decision to no longer support WinBox as a manager.\n\nNo further updates will be provided through WinBox, and you may encounter incorrect behavior should you continue using it with newer versions of LegendBox. Any bug reports related to WinBox behavior will be closed as invalid.\n\nGo to 86box.net for a list of other managers you can use."
+msgstr "Menedżer WinBox przestał być rozwijany w 2022 roku z powodu braku opiekunów. Ponieważ kierujemy nasze wysiłki na uczynienie LegendBox jeszcze lepszym, podjęliśmy decyzję o zaprzestaniu wspierania WinBox jako menedżera.\n\nŻadne dalsze aktualizacje nie będą dostarczane za pośrednictwem WinBoxa i możesz napotkać nieprawidłowe zachowanie, jeśli będziesz go nadal używać z nowszymi wersjami LegendBox. Wszelkie zgłoszenia błędów związane z działaniem WinBox zostaną zamknięte jako nieważne.\n\nLista innych menedżerów, z których można korzystać, znajduje się na stronie 86box.net."
 
 msgid "Generate"
 msgstr "Generuj"

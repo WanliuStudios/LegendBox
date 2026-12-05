@@ -195,7 +195,7 @@ mac_notarize() {
 }
 
 # Set common variables.
-project=PCBox
+project=LegendBox
 cwd=$(pwd)
 
 # Parse arguments.

@@ -315,7 +315,7 @@ set(OSD_DIR ${CMAKE_SOURCE_DIR}/src/osd)
 add_library(osd_backend OBJECT ${OSD_DIR}/imgui/imgui_impl_opengl3.cpp ${OSD_DIR}/imgui/imgui_impl_vulkan.cpp)
 set_target_properties(osd_backend PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
 target_include_directories(osd_backend PRIVATE ${OSD_DIR}/imgui)
-target_link_libraries(PCBox osd_backend)
+target_link_libraries(LegendBox osd_backend)
 
 target_sources(ui PRIVATE qt_osd.cpp qt_osd.hpp qt_osd_raster.cpp qt_osd_raster.hpp)
 target_include_directories(ui PRIVATE ${OSD_DIR} ${OSD_DIR}/imgui)
@@ -343,9 +343,9 @@ endif()
 
 if(WIN32)
     enable_language(RC)
-    target_sources(PCBox PUBLIC 86Box-qt.rc)
+    target_sources(LegendBox PUBLIC 86Box-qt.rc)
     target_sources(plat PRIVATE win_dynld.c)
-    target_link_libraries(PCBox dwmapi SetupAPI)
+    target_link_libraries(LegendBox dwmapi SetupAPI)
 
     # CMake 3.22 messed this up for clang/clang++
     # See https://gitlab.kitware.com/cmake/cmake/-/issues/22611
@@ -354,7 +354,7 @@ if(WIN32)
         # we include ours in 86Box.rc. We therefore need to pass the manifest
         # directly as as a source file, so the linker can use that instead.
         set_property(SOURCE 86Box-qt.rc DIRECTORY .. PROPERTY COMPILE_DEFINITIONS NO_INCLUDE_MANIFEST)
-        target_sources(PCBox PRIVATE 86Box.manifest)
+        target_sources(LegendBox PRIVATE 86Box.manifest)
     endif()
 
     if (MINGW)
@@ -366,28 +366,28 @@ endif()
 
 if(WIN32 AND NOT SDL_JOYSTICK)
     target_sources(plat PRIVATE win_joystick_rawinput.c)
-    target_link_libraries(PCBox hid)
+    target_link_libraries(LegendBox hid)
 else()
     if(SDL2)
         find_package(SDL2 REQUIRED)
         include_directories(${SDL2_INCLUDE_DIRS})
         if(STATIC_BUILD AND TARGET SDL2::SDL2-static)
-            target_link_libraries(PCBox SDL2::SDL2-static)
+            target_link_libraries(LegendBox SDL2::SDL2-static)
         elseif(TARGET SDL2::SDL2)
-            target_link_libraries(PCBox SDL2::SDL2)
+            target_link_libraries(LegendBox SDL2::SDL2)
         else()
-            target_link_libraries(PCBox ${SDL2_LIBRARIES})
+            target_link_libraries(LegendBox ${SDL2_LIBRARIES})
         endif()
         add_compile_definitions(-DUSE_SDL2_LIB=1)
     else()
         find_package(SDL3 REQUIRED)
         include_directories(${SDL3_INCLUDE_DIRS})
         if(STATIC_BUILD AND TARGET SDL3::SDL3-static)
-            target_link_libraries(PCBox SDL3::SDL3-static)
+            target_link_libraries(LegendBox SDL3::SDL3-static)
         elseif(TARGET SDL3::SDL3)
-            target_link_libraries(PCBox SDL3::SDL3)
+            target_link_libraries(LegendBox SDL3::SDL3)
         else()
-            target_link_libraries(PCBox ${SDL3_LIBRARIES})
+            target_link_libraries(LegendBox ${SDL3_LIBRARIES})
         endif()
     endif()
     target_sources(plat PRIVATE sdl_joystick.c)
@@ -493,7 +493,7 @@ if(WIN32)
                 get_filename_component(CMAKE_INSTALL_PREFIX_ABSOLUTE \${CMAKE_INSTALL_PREFIX} ABSOLUTE)
                 execute_process(
                     COMMAND $<TARGET_FILE:Qt${QT_MAJOR}::windeployqt>
-                    \"\${CMAKE_INSTALL_PREFIX_ABSOLUTE}/$<TARGET_FILE_NAME:PCBox>\")
+                    \"\${CMAKE_INSTALL_PREFIX_ABSOLUTE}/$<TARGET_FILE_NAME:LegendBox>\")
             ")
         else()
             find_program(WINDEPLOYQT_EXECUTABLE windeployqt)
@@ -502,7 +502,7 @@ if(WIN32)
                     get_filename_component(CMAKE_INSTALL_PREFIX_ABSOLUTE \${CMAKE_INSTALL_PREFIX} ABSOLUTE)
                     execute_process(
                         COMMAND ${WINDEPLOYQT_EXECUTABLE}
-                        \"\${CMAKE_INSTALL_PREFIX_ABSOLUTE}/$<TARGET_FILE_NAME:PCBox>\")
+                        \"\${CMAKE_INSTALL_PREFIX_ABSOLUTE}/$<TARGET_FILE_NAME:LegendBox>\")
                 ")
             endif()
         endif()
@@ -549,7 +549,7 @@ macro(install_bundle_library _library_path _installed_name _runtime_plugins_var 
 endmacro()
 
 if (APPLE AND CMAKE_MACOSX_BUNDLE)
-    set(prefix "PCBox.app/Contents")
+    set(prefix "LegendBox.app/Contents")
     set(INSTALL_RUNTIME_DIR "${prefix}/MacOS")
     set(INSTALL_CMAKE_DIR "${prefix}/Resources")
     set(INSTALL_LIB_DIR "${prefix}/Frameworks")
@@ -585,10 +585,10 @@ if (APPLE AND CMAKE_MACOSX_BUNDLE)
     install(CODE "
         include(BundleUtilities)
         get_filename_component(CMAKE_INSTALL_PREFIX_ABSOLUTE \$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX} ABSOLUTE)
-        fixup_bundle(\"\${CMAKE_INSTALL_PREFIX_ABSOLUTE}/PCBox.app\" \"${RUNTIME_PLUGINS}\" \"${DIRS}\")
+        fixup_bundle(\"\${CMAKE_INSTALL_PREFIX_ABSOLUTE}/LegendBox.app\" \"${RUNTIME_PLUGINS}\" \"${DIRS}\")
         execute_process(
             COMMAND ${CMAKE_INSTALL_NAME_TOOL} -add_rpath \"@executable_path/../Frameworks/\"
-            \"\${CMAKE_INSTALL_PREFIX_ABSOLUTE}/${INSTALL_RUNTIME_DIR}/PCBox\")
+            \"\${CMAKE_INSTALL_PREFIX_ABSOLUTE}/${INSTALL_RUNTIME_DIR}/LegendBox\")
         ")
 endif()
 
@@ -708,11 +708,11 @@ foreach(po_file ${po_files})
         endif()
     endif()
 
-    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/pcbox_${PO_FILE_NAME}.qm"
-                       COMMAND "$<TARGET_FILE:Qt${QT_MAJOR}::lconvert>" -i ${po_file} -o ${CMAKE_CURRENT_BINARY_DIR}/pcbox_${PO_FILE_NAME}.qm
+    add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/legendbox_${PO_FILE_NAME}.qm"
+                       COMMAND "$<TARGET_FILE:Qt${QT_MAJOR}::lconvert>" -i ${po_file} -o ${CMAKE_CURRENT_BINARY_DIR}/legendbox_${PO_FILE_NAME}.qm
                        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
                        DEPENDS "${po_file}")
-    list(APPEND QM_FILES "${CMAKE_CURRENT_BINARY_DIR}/pcbox_${PO_FILE_NAME}.qm")
+    list(APPEND QM_FILES "${CMAKE_CURRENT_BINARY_DIR}/legendbox_${PO_FILE_NAME}.qm")
     list(APPEND QM_FILES "${po_file}")
 endforeach()
 

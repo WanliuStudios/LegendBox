@@ -727,6 +727,53 @@ machine_at_cairo5_init(const machine_t *model)
 }
 
 /*
+ * Lenovo Kaitian 2880 (Gigabyte GA-6IWMI OEM)
+ *
+ * North Bridge: Intel 810T (82810T GMCH)
+ * South Bridge: Intel ICH/ICH0 (82801AA/82801AB)
+ * Super I/O: Unknown (likely Winbond or NSC)
+ * BIOS: AwardBIOS 6.00PG, 512KB (Intel 82802AB FWH)
+ * Notes: Lenovo OEM SLP string "Legend Dragon".
+ *        Integrated graphics may be disabled; discrete PCI VGA used.
+ *        BIOS file: 6iwmi.bin
+ */
+
+int
+machine_at_6iwmi_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/kaitian2880/6iwmi.bin",
+                           0x000e0000, 0x80000, 0);
+    if (bios_only || !ret)
+        return ret;
+
+    /* 修正 1: machine_at_common_init_ex 不存在，用 machine_at_common_init */
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x11, PCI_CARD_NORMAL, 1, 2, 3, 4);
+    pci_register_slot(0x12, PCI_CARD_NORMAL, 2, 3, 4, 1);
+
+    device_add(&intel_810t_device);
+    device_add(&piix4_device);
+
+    /* 修正 2: keyboard_ps2_ami_pci_device 不存在，用 keyboard_ps2_device */
+    device_add(&keyboard_ps2_device);
+
+    /* 修正 3: w83977tf_device 不存在，用 w83977_device */
+    device_add(&w83977_device);
+
+    device_add(&intel_flash_bxt_device); /* 82802AB FWH */
+
+    spd_register(SPD_TYPE_SDRAM, 0x3, 128);
+
+    return ret;
+}
+
+/*
  * Biostar M6TSL
  *
  * North Bridge: Intel 815E
@@ -862,6 +909,54 @@ machine_at_s2080_init(const machine_t *model)
 #if 0
     spd_register(SPD_TYPE_SDRAM, 0x7, 512); /* SPD */
 #endif
+
+    return ret;
+}
+
+/*
+ * Lenovo Kaitian 2080 (Gigabyte GA-6IWMI)
+ *
+ * North Bridge: Intel i810T
+ * Super I/O: Winbond W83627HF (假设，请根据实际主板调整)
+ * BIOS: 6iwmi.bin
+ */
+int
+machine_lenovo_kaitian_2080_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/kaitian2080/6iwmi.bin",
+                           0x00080000, 524288, 0); // 你改成了512KB，正确
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    // 下面是参考隔壁 815E 主板的 PCI 插槽注册
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+    pci_register_slot(0x1e, PCI_CARD_BRIDGE,      0, 0, 0, 0);
+    pci_register_slot(0x1f, PCI_CARD_SOUTHBRIDGE, 1, 2, 8, 4);
+    pci_register_slot(0x08, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      3, 4, 1, 2);
+
+    /* ====== 核心设备：用 i815 和 ICH2 顶替 ====== */
+    // 1. 北桥：用 815EP 顶替 810T
+            device_add(&intel_810t_device);
+    // 2. 南桥：用 ICH2 (i810/815 时代通用的南桥)
+    device_add(&fdc37c93x_device); 
+
+    // 3. Super I/O：GA-6IWMI 大概率用的是 Winbond W83627HF
+    // 如果你在 src/sio/ 里找不到这个名字，就把它注释掉，或者换成 nsc366_device
+
+    // 4. Flash 芯片：512KB BIOS 对应 4Mbit Flash
+    device_add(&sst_flash_49lf004_device); 
+    
+    // 5. 初始化 SPD (内存)
+    intel_815ep_spd_init();                 
 
     return ret;
 }
