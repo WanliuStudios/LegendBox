@@ -78,3 +78,44 @@ machine_at_platinix2_init(const machine_t *model)
 
     return ret;
 }
+
+
+/*
+ * QDI L-I845Q (Legend QDI PLATINIX-8) -- a LEGEND-branded i845 board.
+ *
+ * The BIOS image is 512 KB and carries an "IMD$" OEM header at 0x000,
+ * with the standard Award compressed block starting at 0x20000. It is
+ * loaded whole into the top of the 1 MB address space so the Award
+ * decompressor and BootBlock find the layout they expect.
+ */
+int
+machine_at_li845q_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/li845q/L-I845Q.BIN",
+                           0x00100000 - 524288, 524288, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_bus_slot(0, 0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_bus_slot(0, 0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+    pci_register_bus_slot(0, 0x1e, PCI_CARD_BRIDGE,      0, 0, 0, 0);
+    pci_register_bus_slot(0, 0x1f, PCI_CARD_SOUTHBRIDGE, 1, 2, 8, 4);
+    pci_register_bus_slot(2, 0x02, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_bus_slot(2, 0x03, PCI_CARD_NORMAL,      5, 6, 7, 8);
+    pci_register_bus_slot(2, 0x04, PCI_CARD_NORMAL,      6, 7, 8, 5);
+    pci_register_bus_slot(2, 0x05, PCI_CARD_NORMAL,      7, 8, 5, 6);
+
+    device_add(&intel_845_device);           /* Intel 845 MCH */
+    device_add(&intel_ich2_device);          /* Intel ICH2 */
+    device_add(&w83627hf_no_port_92_device); /* Winbond W83627HF */
+    device_add(&sst_flash_49lf004_device);   /* SST 49LF004 4 Mbit (512 KB) */
+    intel_845_spd_init();                    /* SPD */
+
+    return ret;
+}

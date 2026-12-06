@@ -66,3 +66,45 @@ ninja -C build
 * [86Box](https://github.com/86Box/86Box) —— 整个模拟核心与大量设备实现。
 * 86Box 的机器资料文档（The 86Box Machine Documentations），是 LEGEND 机型
   重现工作的基础参考。
+
+
+开发过程与用量记录
+------------------
+
+本项目自 2026-12-05 起，在本机（Intel i3-6100U / 8 GB RAM / 256 GB SSD + 500 GB HDD，
+Windows 10，MSYS2 + mingw64 + Ninja）上由 AI 辅助完成。以下是开发过程的累计记录。
+
+### 2026-12-06 会话（LEGEND BIOS 与芯片组）
+
+累计用量（元数据来自 DSH 客户端与 WorkBuddy 网关卡）：
+
+| 指标 | 数值 |
+| --- | --- |
+| 会话轮次 | 73 轮 |
+| 工具步数 | 1069 步 |
+| `token` 累计 | **376M tok**（缓存命中 90%）|
+| 上下文占用 | 68% |
+| 积分消耗 | 4500 → 1744，**累计 2756 分** |
+
+本次会话完成的工作：
+
+* 从 `6iwmi.bin` 中提取出内嵌的 Intel VGA ROM（`8086:7121`，48 KB），
+  存放在 `roms/machines/kaitian2080/6iwmi_vga.bin`。
+* 摸清 LEGEND OEM BIOS 的 `IMD$` 封装结构（见
+  [`doc/legend-bios-imd-format.md`](doc/legend-bios-imd-format.md)）：
+  `0x000` 为 OEM 头（含 `LEGEND Dragon` 签名），`0x20000` 起为标准 Award
+  压缩块，`0x7E000` 为 BootBlock。
+* 启用 GDB stub（`-DGDBSTUB=ON`，端口 12345）、POST 卡与 PCI 访问日志，
+  组成一套可复用的调试设施。
+* **新增机型 `[Intel i845] Legend QDI L-I845Q (PLATINIX-8)`**，
+  这是第一个能正常 POST 的 LEGEND 品牌机型（完整 512 KB BIOS 加载，
+  P4 1.60 GHz，256 MB RAM）。
+* 定位 `[i810T] Lenovo Kaitian 2080` 卡在 POST C5 的原因：
+  `src/chipset/intel_810.c` 是 i815EP 的移植，其 PAM 位于 `0x59-0x5D`，
+  而真正的 i810 GMCH 把 PAM 放在 `0x51`，两者寄存器语义不兼容。
+  修复需要按 Intel 82810 Datasheet（Order 290656-002）重写该芯片组。
+
+### 已知限制
+
+* `[i810T] Lenovo Kaitian 2080` 目前仍停在 POST C5，等待芯片组重写。
+* `l-i845q` 机型尚未接入 SPD 参数校验，内存容量暂按 256 MB 固定。
