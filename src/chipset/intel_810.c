@@ -39,6 +39,8 @@
 #include <86box/agpgart.h>
 #include <86box/chipset.h>
 
+/* Debug switch: uncomment the next line to log PCI register accesses (via pclog). */
+/* #define ENABLE_INTEL_815EP_LOG 1 */
 #ifdef ENABLE_INTEL_815EP_LOG
 int intel_815ep_do_log = ENABLE_INTEL_815EP_LOG;
 static void
@@ -196,7 +198,12 @@ intel_815ep_write(int func, int addr, UNUSED(int len), uint8_t val, void *priv)
             break;
 
         case 0x51:
-            dev->pci_conf[addr] = val & 2; // Brute force to AGP Mode
+            /* i810 的 PAM 在 0x51（i815 挪到了 0x59）。每个 2 位管一段
+               16KB，从 C0000 起，共 4 段 → C0000-CFFFF。
+               属性：bit0/bit4=读走DRAM，bit1/bit5=写走DRAM。 */
+            /* 暂时只保存值，不做映射——先确认 BIOS 能不能跑到
+               C5 之后，再回来实现精确的 PAM 语义。 */
+            dev->pci_conf[addr] = val;
             break;
 
         case 0x52:

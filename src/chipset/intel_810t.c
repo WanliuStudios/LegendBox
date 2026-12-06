@@ -27,6 +27,9 @@
 #include <86box/chipset.h>
 #include <86box/spd.h>
 
+/* 调试开关：需要看 PCI 寄存器访问日志时取消注释（日志写到 i810t.log）。 */
+/* #define ENABLE_INTEL_810T_LOG */
+
 #ifdef ENABLE_INTEL_810T_LOG
 static FILE *i810t_logfile = NULL;
 

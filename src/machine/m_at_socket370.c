@@ -948,8 +948,9 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
        内存容量并卡死在 POST C5（shadow copy）。 */
     spd_register(SPD_TYPE_SDRAM, 0x3, 256);
 
-    /* 芯片组（含北桥/内存控制器）。 */
-    device_add(&intel_810t_device);
+    /* 芯片组：用完整的 815EP 移植版（intel_810_device），
+       它带 SMRAM/PAM/DRB 全套实现，i810t_device 是早期未完成的精简版。 */
+    device_add(&intel_810_device);
 
     /* Super I/O。 */
     device_add(&fdc37c93x_device);
