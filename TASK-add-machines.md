@@ -1,0 +1,263 @@
+# 任务书：为 LegendBox 添加更多机型
+
+> 交付对象：WorkBuddy 国际版 AI 客户端
+> 编写时间：2026-12-08
+> 前置阅读：**先读 `QUICKSTART.md`**，那份有环境、编译、调试的完整说明。本文只讲这次的任务。
+
+---
+
+## 一、任务目标
+
+手里有 **16 个 QDI/联想时期的 BIOS 文件**（`F:\BIOS\`），
+要把尽可能多的机型加进 LegendBox，**优先选能一次跑通的**。
+
+**不要求 BIOS 带 `LEGEND Dragon` 签名**——只要主板是那个年代的，都算数。
+
+---
+
+## 二、资料清单
+
+### 2.1 BIOS 文件（`F:\BIOS\`）
+
+| 文件 | 尺寸 | 主板 | 疑似芯片组 | 优先级 |
+| --- | --- | --- | --- | --- |
+| `QDI联想PlatiniX 1主板最新BIOS 2.1B版\p1_v21b.BIN` | 256 KB | PlatiniX 1 | **440BX** | ⭐⭐⭐ |
+| `QDI联想PlatiniX 2主板\P2_V21.0SLCP.zip` | 256 KB | PlatiniX 2 | **440BX** | ⭐⭐⭐ |
+| `QDI联想PlatiniX 2E...\p2e_v21slcp.zip` | 256 KB | PlatiniX 2E | **440BX** | ⭐⭐⭐ |
+| `QDI联想BrillianX III...\B3_v11lr.zip` | 256 KB | BrillianX III | **440BX** | ⭐⭐⭐ |
+| `QDI联想Superb 4V(S4V)...\S4V_V12SLCP.zip` | 256 KB | Superb 4V | **440BX** | ⭐⭐⭐ |
+| `QDI联想P61440LX LegenX V...\L5_v20sl.zip` | 256 KB | P6 440LX LegenX V | **440LX** | ⭐⭐⭐ |
+| `QDI联想BA 1、BA 1GV...\BA1_V14SLCP.zip` | 256 KB | BA 1 / 1GV | ？ | ⭐⭐ |
+| `QDI联想Advance 10E10B10F...\A10BF_V45SLCP.zip` | 256 KB | Advance 10E/10B/10F | 老机型 | ⭐ |
+| `QDI联想P7BP7BLP7BVP7B-333...\p7b_v16slcp.zip` | 256 KB | P7B/P7B-333 | VIA？ | ⭐⭐ |
+| `QDI联想KD7 2.0...\KD7_V1.5LCP.zip` | 256 KB | KD7 | **VIA KT133** | ⭐⭐ |
+| `QDI联想KuDoz7...\kd7_v36lcp.zip` | 256 KB | KD7E333 | **VIA KT133** | ⭐⭐ |
+| `QDI联想SX2EP...\sx2ep_v13slcp.zip` | **512 KB** | SX2EP | ？ | ⭐ |
+| `QDI联想P6I810W1 WinneX 1...\W1_v13s.zip` | **512 KB** | P6I810W1 | **i810** | ⭐⭐（备注见下）|
+| `ga-6iwmi\6iwmi.bin` | 512 KB | 技嘉 6IWMI | **i810T** | ❌ 已有，卡 POST C5 |
+| `bios.zip → l-i845q.bin` | 512 KB | QDI L-I845Q | **i845** | ✅ 已加，能跑 |
+
+### 2.2 86Box 里已有的现成机型
+
+**440BX 系列（12 个，ROM 已就位）** —— 这是最容易的路：
+
+```
+p2bls    ASUS P2B-LS        roms/machines/p2bls/1014ls.003      (256K)
+p3bf     ASUS P3B-F         roms/machines/p3bf/1008f.004       (256K)
+bx6      ABIT AB-BX6        roms/machines/bx6/BX6_*.BIN        (128K，多个版本)
+bf6      ABIT AB-BF6        roms/machines/bf6/Beh_70.bin       (256K)
+ax6bc    AOpen AX6BC        roms/machines/ax6bc/ax6bc110.bin   (256K)
+ms6119   MSI MS-6119        roms/machines/ms6119/*.ROM         (256K)
+```
+
+**440LX 系列（7 个）**：`lx6`、`optiplexgxa`、`al440lx`、`spitfire`、`ms6117`、`ma30d`、`s370slm`
+
+---
+
+## 三、三条实现路线（按推荐顺序）
+
+### 路线 A：直接换 BIOS 文件（最快，推荐先用这个验证）
+
+**思路**：不改代码，把 QDI BIOS 覆盖到现有 440BX 机型的 ROM 文件上，看能不能跑。
+
+**步骤**：
+
+```powershell
+# 1. 备份原 ROM
+Copy-Item "F:\Code\PCBox\build\src\roms\machines\p2bls\1014ls.003" "F:\Code\PCBox\build\src\roms\machines\p2bls\1014ls.003.orig"
+
+# 2. 用 QDI BIOS 覆盖（先测 PlatiniX 1）
+Copy-Item "F:\BIOS\QDI联想PlatiniX 1主板最新BIOS 2.1B版\p1_v21b.BIN" "F:\Code\PCBox\build\src\roms\machines\p2bls\1014ls.003"
+
+# 3. 建测试 VM（配置文件格式见 QUICKSTART.md 第 6 节）
+#    用 machine = p2bls, mem_size = 131072
+
+# 4. 启动测试，看 POST 卡
+```
+
+**判断标准**：
+- ✅ POST 码能跑过 `41` 并继续 → 有戏，走路线 B 正式加
+- ❌ 卡在 `C5` 或别的码 → 记录卡在哪，换下一个 BIOS
+
+**注意**：不同 BIOS 可能需要不同的 SIO / Flash 芯片，跑通后再对照调整。
+
+---
+
+### 路线 B：新建独立机型（路线 A 验证通过后做）
+
+照抄 `src/machine/m_at_socket478.c` 里的 `machine_at_li845q_init`（已验证可行的模板）。
+
+**440BX 机型参考**（`src/machine/m_at_slot1.c` 里的 `machine_at_p2bls_init`）：
+
+```c
+int
+machine_at_qdi_platinix1_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/platinix1/P1_V21B.BIN",
+                           0x00100000 - 262144, 262144, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+
+    device_add(&i440bx_device);        /* p2bls 用哪个就抄哪个 */
+    device_add(&piix4e_device);
+    device_add(&w83977_device);
+    device_add(&intel_flash_bxt_device);
+
+    return ret;
+}
+```
+
+**具体用什么芯片组/南桥/SIO，必须照抄对应 440BX 机型的 init**，
+别自己猜——芯片型号对不上 BIOS 就不认。
+
+---
+
+### 路线 C：VIA KT133 机型（较难）
+
+KD7 / KD7E333 是 VIA 芯片组。先确认 86Box 里有没有 KT133 的芯片组实现：
+
+```powershell
+git grep -n "via_kx133\|kt133\|MACHINE_CHIPSET_VIA" src/machine/machine_table.c | Select-Object -First 10
+```
+
+**有现成的就照抄，没有就先跳过**（工作量太大）。
+
+---
+
+## 四、必须遵守的规则
+
+### 4.1 编译验证
+
+**改完必须编译**，不能只改代码就说完成了：
+
+```powershell
+$env:PATH = 'C:\Windows\System32;C:\Windows;C:\msys64\mingw64\bin;C:\msys64\usr\bin'
+$env:MSYSTEM='MINGW64'; $env:MSYSTEM_PREFIX='C:/msys64/mingw64'
+ninja -C build-debug -j4
+```
+
+**编译失败要修到通过为止**。
+
+### 4.2 别动这些文件
+
+| 文件 | 原因 |
+| --- | --- |
+| `src/chipset/intel_810.c` | 昨天刚改完 PAM，正在测试中 |
+| `src/machine/m_at_socket370.c` | 开天 2080 的实现，卡在 C5，别动 |
+| `doc/*.md`、`PROGRESS.md`、`QUICKSTART.md` | 说明文档，别改 |
+
+### 4.3 提交规范
+
+```powershell
+git add <具体文件>       # 别用 git add -A
+git commit -F 消息文件
+git push origin pcbox
+```
+
+提交信息用英文，说明**加了什么机型、用什么 BIOS、验证结果**。
+
+---
+
+## 五、验证清单
+
+每加一个机型，跑完记录：
+
+| 项 | 记录内容 |
+| --- | --- |
+| 机型名 | `[芯片组] 厂商 型号` 格式 |
+| BIOS 文件 | 来源路径 + 尺寸 |
+| POST 结果 | 卡在哪个码 / 到哪个阶段 |
+| 截图 | POST 卡显示值 + 画面内容 |
+| 是否可用 | ✅ 能 POST / ⚠️ 部分 / ❌ 失败 |
+
+**把结果追加到本文档末尾的「六、验证记录」**。
+
+---
+
+## 六、验证记录
+
+> 每测一个，往下追加一行。
+
+| 日期 | 机型 | BIOS | POST 结果 | 结论 |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | （示例）QDI PlatiniX 1 | p1_v21b.BIN / 256K | — | 待测 |
+
+---
+
+## 七、已知问题
+
+### 7.1 i810T（开天 2080）卡在 POST C5
+
+**不在本次任务范围**，但如果好奇：
+
+- 根因：`src/chipset/intel_810.c` 是 i815EP 移植版，PAM 位置不对
+- 昨天已实现 82810 的 PAM（0x51），POST 从 C5 推进到 41
+- 现在卡在 BootBlock 之后的 `opcode ff` 非法指令
+- 详见 `doc/legend-bios-imd-format.md`
+
+### 7.2 BIOS 文件尺寸注意
+
+- **256 KB 的 BIOS** → 加载到 `0x100000 - 262144`（即 `0xC0000`）
+- **512 KB 的 BIOS** → 加载到 `0x100000 - 524288`（即 `0x80000`）
+- **截断会 checksum 错误**，必须完整加载
+
+### 7.3 QDI WinneX 1（i810）的参考价值
+
+它有 512 KB，芯片组是 i810，**理论上跟开天 2080 同代**。
+但 i810 的芯片组实现有问题，**大概率也卡在 C5**。
+**优先级放低，先做 440BX 系列**。
+
+---
+
+## 八、参考文档
+
+| 文档 | 内容 |
+| --- | --- |
+| `QUICKSTART.md` | **必读**，环境/编译/调试/加机型模板 |
+| `PROGRESS.md` | 项目完整背景 |
+| `doc/legend-bios-imd-format.md` | LEGEND BIOS 的 IMD$ 封装分析 |
+| `src/machine/m_at_socket478.c` | `machine_at_li845q_init` —— 已验证的模板 |
+
+---
+
+## 九、快速开始（复制粘贴）
+
+```powershell
+# 1. 环境
+$env:PATH = 'C:\Windows\System32;C:\Windows;C:\msys64\mingw64\bin;C:\msys64\usr\bin'
+$env:MSYSTEM='MINGW64'; $env:MSYSTEM_PREFIX='C:/msys64/mingw64'
+Set-Location F:\Code\PCBox
+
+# 2. 确认编译基线通过
+ninja -C build-debug -j4
+
+# 3. 备份一个 440BX ROM
+Copy-Item "build\src\roms\machines\p2bls\1014ls.003" "build\src\roms\machines\p2bls\1014ls.003.orig"
+
+# 4. 换 BIOS
+Copy-Item "F:\BIOS\QDI联想PlatiniX 1主板最新BIOS 2.1B版\p1_v21b.BIN" "build\src\roms\machines\p2bls\1014ls.003"
+
+# 5. 启动（先建 VM，配置见 QUICKSTART.md）
+#    machine = p2bls, mem_size = 131072, postcard_enabled = 1
+
+# 6. 看 POST 卡结果
+```
+
+**测完记得恢复原 ROM**：
+
+```powershell
+Copy-Item "build\src\roms\machines\p2bls\1014ls.003.orig" "build\src\roms\machines\p2bls\1014ls.003" -Force
+Remove-Item "build\src\roms\machines\p2bls\1014ls.003.orig"
+```
