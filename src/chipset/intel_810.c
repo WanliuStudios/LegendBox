@@ -140,8 +140,91 @@ intel_lsmm_segment_recalc(intel_815ep_t *dev, uint8_t val)
 }
 
 static void
-intel_pam_recalc(int addr, uint8_t val)
+intel_810_pam_recalc(uint8_t val)
 {
+    /* Intel 82810 PAM 寄存器（0x51）控制 C0000-FFFFF 的内存属性
+     * 每个 2 位控制 64KB 段：
+     *   00 = Disabled（转发到 ICH）
+     *   01 = Read Only（读→DRAM，写→ICH）
+     *   10 = Write Only（写→DRAM，读→ICH）
+     *   11 = Read/Write（全部→DRAM）
+     */
+
+    /* Seg_F: F0000-FFFFF (bits 7:6) */
+    uint8_t seg_f = (val >> 6) & 0x03;
+    switch (seg_f) {
+        case 0x01: /* Read Only */
+            mem_set_mem_state_both(0xf0000, 0x10000, MEM_READ_INTERNAL | MEM_WRITE_EXTANY);
+            break;
+        case 0x02: /* Write Only */
+            mem_set_mem_state_both(0xf0000, 0x10000, MEM_READ_EXTANY | MEM_WRITE_INTERNAL);
+            break;
+        case 0x03: /* Read/Write */
+            mem_set_mem_state_both(0xf0000, 0x10000, MEM_READ_INTERNAL | MEM_WRITE_INTERNAL);
+            break;
+        default: /* Disabled */
+            mem_set_mem_state_both(0xf0000, 0x10000, MEM_READ_EXTANY | MEM_WRITE_EXTANY);
+            break;
+    }
+
+    /* Seg_E: E0000-EFFFF (bits 5:4) */
+    uint8_t seg_e = (val >> 4) & 0x03;
+    switch (seg_e) {
+        case 0x01:
+            mem_set_mem_state_both(0xe0000, 0x10000, MEM_READ_INTERNAL | MEM_WRITE_EXTANY);
+            break;
+        case 0x02:
+            mem_set_mem_state_both(0xe0000, 0x10000, MEM_READ_EXTANY | MEM_WRITE_INTERNAL);
+            break;
+        case 0x03:
+            mem_set_mem_state_both(0xe0000, 0x10000, MEM_READ_INTERNAL | MEM_WRITE_INTERNAL);
+            break;
+        default:
+            mem_set_mem_state_both(0xe0000, 0x10000, MEM_READ_EXTANY | MEM_WRITE_EXTANY);
+            break;
+    }
+
+    /* Seg_D: D0000-DFFFF (bits 3:2) */
+    uint8_t seg_d = (val >> 2) & 0x03;
+    switch (seg_d) {
+        case 0x01:
+            mem_set_mem_state_both(0xd0000, 0x10000, MEM_READ_INTERNAL | MEM_WRITE_EXTANY);
+            break;
+        case 0x02:
+            mem_set_mem_state_both(0xd0000, 0x10000, MEM_READ_EXTANY | MEM_WRITE_INTERNAL);
+            break;
+        case 0x03:
+            mem_set_mem_state_both(0xd0000, 0x10000, MEM_READ_INTERNAL | MEM_WRITE_INTERNAL);
+            break;
+        default:
+            mem_set_mem_state_both(0xd0000, 0x10000, MEM_READ_EXTANY | MEM_WRITE_EXTANY);
+            break;
+    }
+
+    /* Seg_C: C0000-CFFFF (bits 1:0) */
+    uint8_t seg_c = val & 0x03;
+    switch (seg_c) {
+        case 0x01:
+            mem_set_mem_state_both(0xc0000, 0x10000, MEM_READ_INTERNAL | MEM_WRITE_EXTANY);
+            break;
+        case 0x02:
+            mem_set_mem_state_both(0xc0000, 0x10000, MEM_READ_EXTANY | MEM_WRITE_INTERNAL);
+            break;
+        case 0x03:
+            mem_set_mem_state_both(0xc0000, 0x10000, MEM_READ_INTERNAL | MEM_WRITE_INTERNAL);
+            break;
+        default:
+            mem_set_mem_state_both(0xc0000, 0x10000, MEM_READ_EXTANY | MEM_WRITE_EXTANY);
+            break;
+    }
+
+    flushmmucache_nopc();
+}
+
+static void
+intel_815ep_pam_recalc(int addr, uint8_t val)
+{
+    /* i815EP PAM 寄存器（0x59-0x5d），每个地址对应 16KB 段 */
     int region = 0xc0000 + ((addr - 0x5a) << 15);
 
     if (addr == 0x59)
@@ -198,12 +281,9 @@ intel_815ep_write(int func, int addr, UNUSED(int len), uint8_t val, void *priv)
             break;
 
         case 0x51:
-            /* i810 的 PAM 在 0x51（i815 挪到了 0x59）。每个 2 位管一段
-               16KB，从 C0000 起，共 4 段 → C0000-CFFFF。
-               属性：bit0/bit4=读走DRAM，bit1/bit5=写走DRAM。 */
-            /* 暂时只保存值，不做映射——先确认 BIOS 能不能跑到
-               C5 之后，再回来实现精确的 PAM 语义。 */
+            /* Intel 82810 PAM 寄存器，每个 2 位控制 64KB 段（C0000-FFFFF） */
             dev->pci_conf[addr] = val;
+            intel_810_pam_recalc(val);
             break;
 
         case 0x52:
@@ -225,7 +305,7 @@ intel_815ep_write(int func, int addr, UNUSED(int len), uint8_t val, void *priv)
 
         case 0x59 ... 0x5f:
             dev->pci_conf[addr] = val;
-            intel_pam_recalc(addr, val);
+            intel_815ep_pam_recalc(addr, val);
             break;
 
         case 0x70:
@@ -464,7 +544,7 @@ intel_815ep_reset(void *priv)
     intel_815ep_agp_aperature(dev); /* Configure AGP Aperature */
 
     for (int i = 0x59; i <= 0x5f; i++) /* Reset PAM to defaults */
-        intel_pam_recalc(i, 0);
+        intel_815ep_pam_recalc(i, 0);
 
     intel_lsmm_segment_recalc(dev, 0); /* Reset LSMM SMRAM to defaults */
     intel_usmm_segment_recalc(dev, 0); /* Reset USMM SMRAM to defaults */
