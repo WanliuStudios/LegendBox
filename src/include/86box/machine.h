@@ -1438,6 +1438,7 @@ extern int             machine_at_bx6_init(const machine_t *);
 extern const device_t  ax6bc_device;
 #endif
 extern int             machine_at_ax6bc_init(const machine_t *);
+extern int             machine_at_qdi_brillianx3_init(const machine_t *);
 extern int             machine_at_p2bls_init(const machine_t *);
 extern int machine_at_p2bls_coreboot_init(const machine_t *);
 extern int             machine_at_p3bf_init(const machine_t *);

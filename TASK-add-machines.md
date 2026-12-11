@@ -197,6 +197,7 @@ git push origin pcbox
 | 2026-12-11 | `[VIA Apollo Pro 133A] QDI Advance 10B`（`qdi_advance10b`） | `A10bv45.bin` / 256K | 完整 POST → `7F`；画面显示 `P6V694X Advance 10B BIOS V4.5SLCP`、`262144K OK`，停在 `Press F1 to continue`；BIOS ID `08/23/2001-694X-686A-6A6LJQ1BC-00` | ✅ 已加入机型表 |
 | 2026-12-11 | `[i810T] Lenovo Kaitian 2080` | `6iwmi.bin` / 512K | 跨过 C5/C3 → `41 11`，屏幕出画（BootBlock：`BIOS ROM checksum error`） | ⚠️ 阶段性达成，主 BIOS 块未过校验 |
 | 2026-12-11 | QDI 440BX 三连（`B3_V11LR` / `p1_v21b` / `p2_v20`） | 256K | 在 p3bf 上全部卡 `C1`，日志有 `Illegal instruction (6E=OUTSB)` | ⚠️ **是 p3bf 的问题，不是 BIOS（见 6.3）** |
+| 2026-12-12 | `[i440BX] QDI BrillianX III (P6I440BX/B3)`（`qdi_brillianx3`） | `B3_V11LR.BIN` / 256K | 完整 POST → `4E`；画面 `Memory Test : 131072K OK`、`Trend ChipAwayVirus On Guard`、`Press F1 to continue, DEL to enter SETUP`；BIOS ID `04/06/1999-i440BX-W977TF-2A69KQ1BC-00` | ✅ **已加入机型表** |
 | 2026-12-11 | `ba1_v14`（i845GV）/ `p7b_v16`（i845GE） | 256K | 未测完 | ⏸ 待测（需 ICH4，86Box 只有 ICH2）|
 
 ### 6.1 关于芯片组：任务书表格里的猜测有一半是错的
