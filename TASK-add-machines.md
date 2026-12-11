@@ -331,3 +331,41 @@ P6I845 PlatiniX-2 BIOS V2.0SLCP Oct.17,2001
 
 **是 i845 的 BIOS。** 用 Award ID 也能判断：440BX 家族是 `2A69`/`6A69`，
 i845 是 `6A69` 但配合不同的日期串。
+
+
+### 6.5 Kaitian 2080 当前真实状态（2026-12-12）
+
+之前记的「POST 卡在 C5」已经过时。PAM 实现之后，实测轨迹是：
+
+```
+CF → C0 → C1 → 0C → C3 → C5      （从 2000:xxxx 跑，即解压到低内存的主 BIOS）
+CF → C0 → C1 → 0C → C3 → C5      （重来一遍）
+→ 01 → 05 → 0B → 0D → 10 → 11 → 41 → 停
+```
+
+**C5 已经不是瓶颈了**，它现在停在 **POST 41**，屏幕全黑（视频还没初始化）。
+
+卡死前最后的动作：
+
+```
+APIC_BASE read : 00000000FEE00900
+APIC_BASE write: 00000000FEE00100
+opcode ff fetchdat 000000ff        ← 执行到 0xFF
+```
+
+已排除的假设（都实测过，无效）：
+
+| 假设 | 结果 |
+| --- | --- |
+| 换 QDI WinneX 1 的 i810 BIOS | 停在 `06`，也不同 |
+| PAM 末字节校验和（整片/F 段） | 仍然报错 |
+| 缺 Flash 器件 | 本来就有 `sst_flash_49lf004` |
+| SIO 从 `fdc37c93x` 换成 `W83977EF` | 仍然 `41 11` 黑屏 |
+
+**注意一个容易踩的坑**：`postcard_enabled` 必须写在 `[Other peripherals]` 段，
+写在 `[General]` 里等于没开（这台机器的 VM 配置原来就是错的）。
+另外原来配置里 `cpu_multi = 1` / `cpu_speed = 66666666` 也是错的，
+改成 Celeron 400（66×6）后现象才稳定下来。
+
+**下一步建议**：41 之后是 APIC 初始化，怀疑 i810 的 SMRAM / APIC 路由实现不完整。
+需要按 82810 datasheet 的 `0x70 (SMRAM)`、`0x92` 等寄存器逐项核对。
