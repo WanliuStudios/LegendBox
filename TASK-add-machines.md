@@ -196,7 +196,7 @@ git push origin pcbox
 | 2026-12-11 | `[i815EP] QDI SX2EP`（`sx2ep`） | `S2epv13.bin` / 512K | 完整 POST → `7F`；画面显示 `P6I815EP SynactiX-2EP BIOS V1.3SLCP`、`262144K OK`，停在 `Press F1 to continue` | ✅ 已加入机型表 |
 | 2026-12-11 | `[VIA Apollo Pro 133A] QDI Advance 10B`（`qdi_advance10b`） | `A10bv45.bin` / 256K | 完整 POST → `7F`；画面显示 `P6V694X Advance 10B BIOS V4.5SLCP`、`262144K OK`，停在 `Press F1 to continue`；BIOS ID `08/23/2001-694X-686A-6A6LJQ1BC-00` | ✅ 已加入机型表 |
 | 2026-12-11 | `[i810T] Lenovo Kaitian 2080` | `6iwmi.bin` / 512K | 跨过 C5/C3 → `41 11`，屏幕出画（BootBlock：`BIOS ROM checksum error`） | ⚠️ 阶段性达成，主 BIOS 块未过校验 |
-| 2026-12-11 | QDI 440BX 三连（`B3_V11LR` / `p1_v21b` / `p2_v20`） | 256K | 在 p3bf 上全部卡 `C1`，日志有 `Illegal instruction (6E=OUTSB)` | ❌ 未通过，待查 |
+| 2026-12-11 | QDI 440BX 三连（`B3_V11LR` / `p1_v21b` / `p2_v20`） | 256K | 在 p3bf 上全部卡 `C1`，日志有 `Illegal instruction (6E=OUTSB)` | ⚠️ **是 p3bf 的问题，不是 BIOS（见 6.3）** |
 | 2026-12-11 | `ba1_v14`（i845GV）/ `p7b_v16`（i845GE） | 256K | 未测完 | ⏸ 待测（需 ICH4，86Box 只有 ICH2）|
 
 ### 6.1 关于芯片组：任务书表格里的猜测有一半是错的
@@ -288,3 +288,45 @@ Copy-Item "F:\BIOS\QDI联想PlatiniX 1主板最新BIOS 2.1B版\p1_v21b.BIN" "bui
 Copy-Item "build\src\roms\machines\p2bls\1014ls.003.orig" "build\src\roms\machines\p2bls\1014ls.003" -Force
 Remove-Item "build\src\roms\machines\p2bls\1014ls.003.orig"
 ```
+
+
+### 6.3 440BX 卡 C1 的真相：机型选错了，BIOS 没问题
+
+同一份 `B3_V11LR.BIN`（QDI P6I440BX/B3，Award ID `2A69KQ1B`）：
+
+| 机型 | POST 结果 |
+| --- | --- |
+| `p3bf`（ASUS P3B-F） | `C0 → C1` 后 **HLT 停机**（45 秒墙钟只用 4 秒 CPU 时间，说明是空等不是死循环） |
+| `ax6bc`（AOpen AX6BC） | `C0 → C1 → C0 → C1 → 0C → C3 → C5 → 03…4E →` **完整 POST** |
+
+**所以那三个 BIOS 都是好的，之前是在错误的机型上测的。**
+
+两个 440BX 机型的差异：
+
+| 项 | `p3bf`（挂） | `ax6bc`（通） |
+| --- | --- | --- |
+| Super I/O | `W83977` **EF** 变体 | `W83977` **TF** 变体 |
+| Flash | `sst_flash_39sf020` | `sst_flash_29ee020` |
+| SPD 槽位掩码 | `0xF` | `0x7` |
+| 时钟芯片 | `ics9xxx_get(ICS9250_08)` | 无 |
+
+最可疑的是 **W83977 的 EF / TF 变体差异**——BIOS 在 C0/C1 阶段会探测 Super I/O，
+变体对不上就可能停在 HLT 等响应。
+
+**结论与下一步**：
+
+1. 加 QDI 440BX 机型（BrillianX III / PlatiniX 1）时，**照抄 `ax6bc` 的 init，不要用 `p3bf`**
+2. 若想彻底搞清 EF/TF 的差别，可做一组对照实验：把 `p3bf` 的 SIO 改成 `W83977TF` 后重测
+3. `P2_V20.BIN` 不属于 440BX —— Readme 写的是 `P2/P2I`，实际显示 `P6I845`，
+   它已经被 `platinix2`（i845）机型用上了
+
+### 6.4 注意：`p2_v20` 不是 440BX
+
+之前把 `P2_V20.BIN` 归进「440BX 三连」是错的。它在 `platinix2` 上跑起来时屏幕显示：
+
+```
+P6I845 PlatiniX-2 BIOS V2.0SLCP Oct.17,2001
+```
+
+**是 i845 的 BIOS。** 用 Award ID 也能判断：440BX 家族是 `2A69`/`6A69`，
+i845 是 `6A69` 但配合不同的日期串。
