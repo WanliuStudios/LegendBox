@@ -1588,6 +1588,8 @@ extern int             machine_at_abbw7_init(const machine_t *);
 /* m_at_socket478.c */
 extern int             machine_at_li845q_init(const machine_t *);
 extern int             machine_at_platinix2_init(const machine_t *);
+extern int             machine_at_qdi_platinix2e_init(const machine_t *);
+extern int             machine_at_qdi_sx2ep_init(const machine_t *);
 
 /* m_at_slota.c */
 extern int machine_at_k7m_init(const machine_t *);

@@ -192,7 +192,33 @@ git push origin pcbox
 
 | 日期 | 机型 | BIOS | POST 结果 | 结论 |
 | --- | --- | --- | --- | --- |
-| 2026-12-08 | （示例）QDI PlatiniX 1 | p1_v21b.BIN / 256K | — | 待测 |
+| 2026-12-11 | `[i845E] QDI PlatiniX-2E`（`platinix2e`） | `P2e_v21.bin` / 256K | 完整 POST → `7F`；画面显示 `P6I845E PlatiniX-2E BIOS V2.1SLCP`、`Pentium(R) 4 1.60GHz(100x16.0)`、`262144K OK`，停在 `Press DEL to enter SETUP` | ✅ 已加入机型表 |
+| 2026-12-11 | `[i815EP] QDI SX2EP`（`sx2ep`） | `S2epv13.bin` / 512K | 完整 POST → `7F`；画面显示 `P6I815EP SynactiX-2EP BIOS V1.3SLCP`、`262144K OK`，停在 `Press F1 to continue` | ✅ 已加入机型表 |
+| 2026-12-11 | `[i810T] Lenovo Kaitian 2080` | `6iwmi.bin` / 512K | 跨过 C5/C3 → `41 11`，屏幕出画（BootBlock：`BIOS ROM checksum error`） | ⚠️ 阶段性达成，主 BIOS 块未过校验 |
+| 2026-12-11 | QDI 440BX 三连（`B3_V11LR` / `p1_v21b` / `p2_v20`） | 256K | 在 p3bf 上全部卡 `C1`，日志有 `Illegal instruction (6E=OUTSB)` | ❌ 未通过，待查 |
+| 2026-12-11 | `ba1_v14`（i845GV）/ `p7b_v16`（i845GE） | 256K | 未测完 | ⏸ 待测（需 ICH4，86Box 只有 ICH2）|
+
+### 6.1 关于芯片组：任务书表格里的猜测有一半是错的
+
+每个 zip 内的 `Readme.txt` 才写了真实型号，实际对照如下：
+
+| BIOS | Readme 真实型号 | 实际芯片组 |
+| --- | --- | --- |
+| `A10bv45.bin` | P6V694X/A10B/F | VIA Apollo Pro 133A |
+| `ba1_v14.BIN` | P6I845GV/GL BA1 | i845GV |
+| `p7b_v16.BIN` | P6I845GE PlatiniX-7B/333 | i845GE |
+| `P2e_v21.bin` | P6I845E PlatiniX-2E | i845E |
+| `S2epv13.bin` | P6I815EP/SX2EP | i815EP |
+| `S4V_V12.BIN` | P6S651 Superb 4V | SiS 651 |
+| `kd7_v15.bin` / `KD7_V36.BIN` | KD7 / K7KT333 | VIA KT133 / KT333 |
+
+另：Award BIOS ID 在文件末尾 `size-24` 处，前 4 字符是芯片组码（`2A69`/`6A69` = 440BX 家族，`6A6L` = VIA）。
+
+### 6.2 测试方法（比截图看 POST 卡快得多）
+
+1. `src/device/postcard.c` 开头加 `#define ENABLE_POSTCARD_LOG 1`，重编
+2. `LegendBox.exe -P <VM目录> -L <日志>`，日志里就是完整的 `[CS:IP] POST: XX YY` 序列
+3. 需要看画面时，在模拟器窗口按 `Ctrl+F11`，PNG 存到 `<VM目录>/screenshots/`
 
 ---
 
