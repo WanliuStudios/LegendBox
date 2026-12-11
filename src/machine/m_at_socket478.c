@@ -207,3 +207,44 @@ machine_at_qdi_sx2ep_init(const machine_t *model)
 
     return ret;
 }
+
+/*
+ * QDI Advance 10B (P6V694X) -- Socket 370, VIA Apollo Pro 133A (VT82C694X)
+ * with the VT82C686B southbridge.
+ *
+ * 256 KB Award image loaded at 0xC0000. Board wiring is copied from the
+ * Acorp 6VIA90AP, which pairs the same 694X and 686B. Like the SX2EP this
+ * is a Socket 370 board living here rather than in m_at_socket370.c.
+ * Verified to run the complete Award POST sequence.
+ */
+int
+machine_at_qdi_advance10b_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/qdi_advance10b/A10BV45.BIN",
+                           0x000c0000, 262144, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0C, PCI_CARD_NORMAL,      4, 1, 2, 3);
+    pci_register_slot(0x0D, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+
+    device_add(&via_apro133a_device);        /* VIA Apollo Pro 133A */
+    device_add(&via_vt82c686b_device);       /* VIA VT82C686B */
+    device_add(ics9xxx_get(ICS9250_18));     /* ICS Clock Chip */
+    device_add(&sst_flash_39sf020_device);   /* SST 39SF020 2 Mbit (256 KB) */
+    spd_register(SPD_TYPE_SDRAM, 0x7, 1024); /* SPD */
+
+    return ret;
+}

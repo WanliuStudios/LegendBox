@@ -194,6 +194,7 @@ git push origin pcbox
 | --- | --- | --- | --- | --- |
 | 2026-12-11 | `[i845E] QDI PlatiniX-2E`（`platinix2e`） | `P2e_v21.bin` / 256K | 完整 POST → `7F`；画面显示 `P6I845E PlatiniX-2E BIOS V2.1SLCP`、`Pentium(R) 4 1.60GHz(100x16.0)`、`262144K OK`，停在 `Press DEL to enter SETUP` | ✅ 已加入机型表 |
 | 2026-12-11 | `[i815EP] QDI SX2EP`（`sx2ep`） | `S2epv13.bin` / 512K | 完整 POST → `7F`；画面显示 `P6I815EP SynactiX-2EP BIOS V1.3SLCP`、`262144K OK`，停在 `Press F1 to continue` | ✅ 已加入机型表 |
+| 2026-12-11 | `[VIA Apollo Pro 133A] QDI Advance 10B`（`qdi_advance10b`） | `A10bv45.bin` / 256K | 完整 POST → `7F`；画面显示 `P6V694X Advance 10B BIOS V4.5SLCP`、`262144K OK`，停在 `Press F1 to continue`；BIOS ID `08/23/2001-694X-686A-6A6LJQ1BC-00` | ✅ 已加入机型表 |
 | 2026-12-11 | `[i810T] Lenovo Kaitian 2080` | `6iwmi.bin` / 512K | 跨过 C5/C3 → `41 11`，屏幕出画（BootBlock：`BIOS ROM checksum error`） | ⚠️ 阶段性达成，主 BIOS 块未过校验 |
 | 2026-12-11 | QDI 440BX 三连（`B3_V11LR` / `p1_v21b` / `p2_v20`） | 256K | 在 p3bf 上全部卡 `C1`，日志有 `Illegal instruction (6E=OUTSB)` | ❌ 未通过，待查 |
 | 2026-12-11 | `ba1_v14`（i845GV）/ `p7b_v16`（i845GE） | 256K | 未测完 | ⏸ 待测（需 ICH4，86Box 只有 ICH2）|
