@@ -9,6 +9,7 @@ CMakeFiles
 # 本地临时文件
 *.bak
 Maki.md
+windows-ai-computer-use/
 /doc/_ana/
 *.a
 /src/*.exe
