@@ -1645,6 +1645,9 @@ x86_int(int num)
 #endif
             cpu_state.pc = readmemw(0, addr);
             cpu_use_exec ? loadcs(readmemw(0, addr + 2)) : loadcs_2386(readmemw(0, addr + 2));
+            if ((num != 0x08) && (num != 0x09) && (num != 0x1C) && (num != 0x1B))
+                pclog("[INT] %02X at %04X:%04X -> %04X:%04X\n",
+                      num, CS, cpu_state.oldpc, cs, cpu_state.pc);
         }
     }
 
