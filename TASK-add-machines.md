@@ -434,3 +434,58 @@ device_add(&fdc37c93x_device);             /* Super I/O */
 
 **下一步应该做的**：把 BootBlock 里那段校验代码反汇编出来（入口在 `F000:E000`，
 镜像偏移 `0x7E000`），直接看它校验的**区间和存储位置**，而不是继续试错。
+
+
+### 6.9 BootBlock 反汇编结果（2026-12-12）
+
+用 `dd` 切出镜像 `0x7E000` 起的 8 KB，`objdump -D -b binary -m i8086` 反汇编
+（2917 行）。这个块里既有代码也有字符串，**线性反汇编会把数据误当代码**，看的时候要小心。
+
+**入口**
+
+`@
+0x5A: ea 60 e0 00 f0    jmp  F000:E060     ; 复位向量跳过来
+0x64: mov %cs,%ax / mov %ax,%ss / jmp 0xF8
+`@
+
+**E0F8 起：先配 Super I/O**
+
+`@
+0xFB:  out %al,$0xEB（延时循环）
+0xFF:  mov $0x2E,%dx / mov $0x87,%al / out    ; 写 0x2E —— ITE/Winbond 的配置口
+0x108: mov $0xE0B0,%si ; mov $0x24,%cx        ; 72 个字节
+0x10E: 循环: mov %cs:(%si),%ax / out (%dx),%al / xchg / inc %dx / out / add $2,%si / loop
+0x122: mov $0x2E,%dx / mov $0xAA,%al / out    ; 退出配置
+`@
+
+也就是说 **BootBlock 一上电就假设 Super I/O 在 `0x2E/0x2F`**，
+而机器挂的 `fdc37c93x` 用的是另一套端口，那些写入等于丢进了空气。
+
+**接着访问 `0x295/0x296`**
+
+`@
+0x12A: mov $0x295,%dx / mov $0x4D,%cl
+0x12D: 循环: out %cl,(%dx) / in (%dx+1),%al / or $0x80,%al / out %al,(%dx+1)
+       索引分别是 0x4D、0x4E、0x57
+`@
+
+`0x295/0x296` 在 Intel 810/815 平台上**不是**标准端口（PCI 配置走
+`0xCF8/0xCFC`），推测是这块 OEM 板自己的芯片组访问通道，目前**完全没有实现**。
+
+**错误信息打印例程在 `F000:1963`**
+
+`@
+0x1963: lea -0x460,%ax      ; = 0xFBA0，"BIOS ROM checksum error"
+0x1967: mov $0x17,%cx       ; 长度 23
+0x196A: mov $0xFF01,%dx     ; 属性
+0x196D: call 0x1AD7         ; 打印
+0x1970: testb $0x01,0x0(%bp) / je ...   ; 条件打印后面几条
+`@
+
+**但 GDB 在 `0xFF963`（对应物理地址）下的断点没有命中** —— 说明屏幕上那行字
+不是这里打的。POST 日志里出现过的 `[2000:0000E4F3] POST: 0C`、`[2000:...] C3/C5`
+表明：BootBlock 会把自己解压/拷贝到段 `0x2000`（物理 `0x20000`）再执行，
+**真正的输出发生在那个副本里**。下次应该在物理 `0x2E500` 附近下断点。
+
+**已排除**：把 SIO 换成 `w83627hf_no_port_92_device`（配置口正是 `0x2E`）后，
+POST 仍然停在 `41`，而且画面由「有文字」变成「全黑」，更差 —— 已撤回。

@@ -957,7 +957,9 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
        等南桥应答，POST 停在 41 不动。 */
     device_add(&intel_ich2_device);
 
-    /* Super I/O。 */
+    /* Super I/O。
+       反汇编显示 BootBlock 一上电就往 0x2E/0x2F 写 72 字节配置（ITE/Winbond 的
+       LPC 配置口），但换成 W83627HF 后画面反而变黑，所以暂保持原样。 */
     device_add(&fdc37c93x_device);
 
     /*
