@@ -1,6 +1,6 @@
 # LegendBox 项目进度
 
-> 最后更新：2026-12-07
+> 最后更新：2026-12-12
 > 用途：上下文重置后，读这个文件即可接上工作。
 
 ---
@@ -294,3 +294,92 @@ postcard_enabled = 1
 5. **改 `machine.h` 会触发全量重编**（约 350 个文件，8 分钟）
 6. **浏览器操作 GitHub 设置页不稳定**：`Change visibility` 的多层弹窗
    点到最后一步经常导致页面崩溃，必要时手动点
+
+
+---
+
+## 十二、AI 接手记录
+
+这个项目从 2026-12-05 开始，先后由几个不同的模型接手过。记下来是为了让后来的人
+（或 AI）知道每一段代码是谁写的、哪些地方出过问题。
+
+| 时间 | 客户端 / 模型 | 主要产出 | 备注 |
+| --- | --- | --- | --- |
+| 12-05 ~ 12-07 | WorkBuddy（国内版）`deepseek-v4.1-flash` | PCBox → LegendBox 全仓库改名、LegendBox-roms 仓库、组织形象（`U Ɔ S`）、博客上线、i810T 机型加入、POST C5 的初步分析 | 改名时的批量替换曾把 `QEvent` 误改成 `QMvent`，已逐文件修复 |
+| 12-08 | WorkBuddy（国际版）`deepseek-v4.1-flash` | GDB stub 调试、PAM 语义排查、`doc/legend-bios-imd-format.md` | 国际版额度用尽后回落到国内版 |
+| 12-08 | `our-free-model/deepseek-v4.1-flash-free` | 同一会话的备用通道，无明显独立产出 | 切换过程不影响本地文件 |
+| 12-11 | **GLM 4.7 Flash**（用户另开的客户端） | 实现 i810 的 PAM 寄存器（`0x51`，64 KB 粒度）、新增 `platinix2e` / `sx2ep` / `qdi_advance10b` 三个机型、读 Readme 修正了芯片组识别表 | **改动不完整**：函数改名后漏改两处调用点，编译失败；由后续会话补修 |
+| 12-12 | **DeepSeek 官方 API** `deepseek-flash` | 定位 440BX 卡 C1 的原因、新增 `qdi_brillianx3` 机型、给 Kaitian 补南桥、查清 ROM 来源 | 见第六～八节 |
+
+**给接手者的提醒**：GLM 那次改动虽然编译不过，但方向是对的（PAM 按 datasheet 的
+2 位/64 KB 编码实现）；真正的修复只是把漏掉的两个调用点补上。
+
+---
+
+## 十三、ROM 文件的来源
+
+`F:\BIOS` 里的东西来自两个完全不同的地方，注意区分：
+
+### 13.1 贴吧用户「一谈」给的（含开天 2080 的 BIOS）
+
+| 项 | 内容 |
+| --- | --- |
+| 帖子 | `windows98吧`《谁有老联想（legend）的rom文件》 <https://tieba.baidu.com/p/11031714396> |
+| 楼层 | **第 5 楼**，用户 **一谈**（ID `1998`，四川），**09-19** |
+| 形式 | 百度网盘 `1hAy9VMPReDpfD3xfgy2-Kw`，密码 `715d` |
+| 包内容 | `l-i845q p7bv v3.0` + `ga-6iwml（代工）` |
+
+对应到本地目录：
+
+| 网盘里的包 | 本地路径 | 用途 |
+| --- | --- | --- |
+| `ga-6iwml（代工）` | `F:\BIOS\ga-6iwmi\6iwmi.bin`、`bak.bin` | **Lenovo Kaitian 2080（技嘉 GA-6IWMI）** |
+| `l-i845q p7bv v3.0` | `F:\BIOS\bios.zip → l-i845q p7bv v3.0/l-i845q.bin` | `[Intel i845] Legend QDI L-I845Q` 机型 |
+
+一谈对这批 ROM 的说明（原话）：
+
+> 「第一个不是，**代工的是工控机可以试一下**」
+> 「第一个是 478 接口。**代工的 370 接口，上图拉丁 CPU 的**」
+
+**关键含义**：`6iwmi.bin` 是从**一台真机的工控板**上 dump 出来的，出厂时装的是
+图拉丁核心的 CPU。板子是技嘉给联想/OEM 代工的，所以 BIOS 里有 `IMD$` 头和
+`LEGEND Dragon` 签名 —— 这些是 OEM 定制，不是零售版。
+
+**因为是真机 dump，镜像本身应当是自洽的**；Kaitian 现在过不了 ROM 校验，
+问题更可能在模拟器一侧（详见 `TASK-add-machines.md` 的 6.7 / 6.8 节）。
+
+### 13.2 QDI 官方 BIOS 下载站（其余镜像）
+
+`F:\BIOS` 下那些 `QDI联想XXX主板最新BIOS X.X版\*.zip` 是从 QDI 的 BIOS 下载页
+拿的**厂商升级包**，每个包里都有 `README.TXT`（写着真实型号和校验和）和
+`AWDFLASH.EXE`。
+
+**重要**：判断芯片组别看目录名，看包里的 `README.TXT` —— 目录名和真实型号
+对不上的情况有好几例（例如 `P2_V20` 目录名像 440BX，实际是 `P6I845`）。
+
+---
+
+## 十四、当前状态（2026-12-12）
+
+### 能完整跑完 POST 的机型（5 台）
+
+| 机型 | 内部名 | 芯片组 | 来源 |
+| --- | --- | --- | --- |
+| `[Intel i845] Legend QDI L-I845Q (PLATINIX-8)` | `li845q` | i845 | 一谈的网盘 |
+| `[Intel i845] QDI PlatiniX 2` | `platinix2` | i845 | QDI 官网 |
+| `[i845E] QDI PlatiniX-2E` | `platinix2e` | i845E | QDI 官网 |
+| `[i815EP] QDI SX2EP` | `sx2ep` | i815EP | QDI 官网 |
+| `[VIA Apollo Pro 133A] QDI Advance 10B` | `qdi_advance10b` | VIA 694X | QDI 官网 |
+| `[i440BX] QDI BrillianX III` | `qdi_brillianx3` | 440BX | QDI 官网 |
+
+### 未跑通的
+
+| 机型 | 卡在 | 原因 |
+| --- | --- | --- |
+| `[i810T] Lenovo Kaitian 2080` | POST 41 → BootBlock 恢复模式等软驱 | 主 BIOS 的 ROM 校验失败 |
+
+### 下一步
+
+**反汇编 BootBlock 的校验代码**：入口 `F000:E000`，对应镜像偏移 `0x7E000`。
+看清它校验的区间和比较对象，而不是继续试错（已经排除的路见
+`TASK-add-machines.md` 6.6 / 6.8 节）。
