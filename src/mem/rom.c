@@ -660,6 +660,12 @@ bios_readl(uint32_t addr, UNUSED(void *priv))
     return ret;
 }
 
+/* 有些 OEM BIOS（例如联想开天 2080 的技嘉 GA-6IWMI）会按"整片 flash 在
+   0x80000-0xFFFFF 都可见"来做 ROM 校验。86Box 默认只把 256 KB 以上的 BIOS
+   映射到 E0000-FFFFF，这样这类 BIOS 的校验永远过不去。机器可以在载入 BIOS
+   之前把这个开关打开，走完整的低地址映射。 */
+int bios_full_low_mapping = 0;
+
 static void
 bios_add(void)
 {
@@ -673,7 +679,7 @@ bios_add(void)
         temp_is286        = (temp_cpu_type >= CPU_286);
     }
 
-    if (biosmask > 0x1ffff) {
+    if ((biosmask > 0x1ffff) && !bios_full_low_mapping) {
         /* 256k+ BIOS'es only have low mappings at E0000-FFFFF. */
         mem_mapping_add(&bios_mapping, 0xe0000, 0x20000,
                         bios_read, bios_readw, bios_readl,

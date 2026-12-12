@@ -925,8 +925,15 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
 {
     int ret;
 
+    /* 这份 OEM BIOS 会按"整片 512KB 在低地址可见"来校验 ROM，
+       默认映射（只有 E0000-FFFFF）下校验必然失败。 */
+    extern int bios_full_low_mapping;
+    bios_full_low_mapping = 1;
+
     ret = bios_load_linear("roms/machines/kaitian2080/6iwmi.bin",
                            0x00100000 - 524288, 524288, 0);
+
+    bios_full_low_mapping = 0;
 
     if (bios_only || !ret)
         return ret;
