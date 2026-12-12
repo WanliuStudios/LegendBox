@@ -2009,8 +2009,11 @@ gdbstub_init(void)
     pclog("GDB Stub: Listening on port %d\n", port);
     thread_create(gdbstub_server_thread, NULL);
 
-    /* Start the CPU paused. */
-    gdbstub_step = GDBSTUB_BREAK;
+    /* 默认直接运行。
+       原版这里是 GDBSTUB_BREAK，作用是"启动即暂停，等调试器连上来再跑"。
+       但这样打出来的包别人拿到根本跑不起来（POST 卡一直是 ---），所以改成
+       直接运行；调试器后来连上时照样能发中断打断。 */
+    gdbstub_step = GDBSTUB_EXEC;
 }
 
 void
