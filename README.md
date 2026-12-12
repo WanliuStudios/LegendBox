@@ -39,6 +39,14 @@ $env:MSYSTEM='MINGW64'
 $env:MSYSTEM_PREFIX='C:/msys64/mingw64'
 
 # 配置（Qt 5 static 位于 C:/msys64/mingw64/qt5-static，CMake 会自动探测）
+
+> **接手这个项目的 AI / 新加入的人：**
+> 
+> - **[CHEATSHEET.md](CHEATSHEET.md)** —— 一页纸速查（赶时间看这个）
+> - **[QUICKSTART.md](QUICKSTART.md)** —— 上手指南（编译、坑、加机型流程）
+> - **[PROGRESS.md](PROGRESS.md)** —— 开发进度（最新在最下面）
+> - **[TASK-add-machines.md](TASK-add-machines.md)** —— 技术细节汇编
+
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ^
       -DCMAKE_C_COMPILER=C:/msys64/mingw64/bin/gcc.exe ^
       -DCMAKE_CXX_COMPILER=C:/msys64/mingw64/bin/g++.exe
