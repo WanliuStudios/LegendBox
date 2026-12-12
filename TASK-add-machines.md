@@ -489,3 +489,42 @@ device_add(&fdc37c93x_device);             /* Super I/O */
 
 **已排除**：把 SIO 换成 `w83627hf_no_port_92_device`（配置口正是 `0x2E`）后，
 POST 仍然停在 `41`，而且画面由「有文字」变成「全黑」，更差 —— 已撤回。
+
+
+### 6.10 实机资料（2026-12-12 网络查证）
+
+#### 开天 2080 有两种 OEM 主板
+
+| 来源 | 说法 |
+| --- | --- |
+| 迅维网维修帖 <https://www.chinafix.com/forum.php?mod=viewthread&action=printable&tid=16827> | 「技嘉为联想代工的品牌机主板，型号为：**联想开天 2080 技嘉 GA-6IWMI** 主板」 |
+| POPPUR 论坛（开天 2080 **6C/1.3G** 12820SN） | 「主板：**Legend QDI WINNEX-1E2**」「芯片组：**Intel 82810E 810e**」 |
+| 淘宝拆机货描述 | 「联想 **810T** GA-6IWMI **带 ISA 黑槽**线切割数控机床专用电脑主板」 |
+
+**所以 "开天 2080" 不是单一配置**：至少存在技嘉 GA-6IWMI 和 QDI WINNEX-1E2 两种板。
+机器名里的 "810T" 应该是联想自己的叫法，**实际芯片是 82810E (810E)**。
+
+#### 真机 CPU 是图拉丁，不是 Mendocino
+
+| 来源 | 内容 |
+| --- | --- |
+| 贴吧一谈 | 「代工的 370 接口，**上图拉丁 CPU** 的」 |
+| 问答站 <https://wenda.so.com/u/an/1903605542?pn=2> | 「联想 legend **税务专用机 LXB-N15054**：处理器 Intel **Celeron Tualatin**，BIOS Award 6.00PG，主板 Gigabyte 6IWMI，芯片组 Intel **82810E**」 |
+| POPPUR | 开天 2080 6C/1.3G：Celeron **1.3G**、100MHz FSB、128M SDRAM |
+
+86Box 里有对应型号：`celeron_tualatin` / `pentium3_tualatin`（`src/cpu/cpu_table.c:10479`）。
+
+#### 官方文档情况
+
+- **gigabyte.com 的 GA-6IWMI 产品页无法访问**（返回 403 / Access Denied，有反爬）
+- **KURIAKI BIOS 存档** <https://win.elhvb.com/supportbios.info/Archives/BIOS/T-Z/TSINGHUA%20TONGFANG/index.html>
+  的目录里确实列了 `Gigabyte%20GA-6IWMI` 这一项，但点进去返回 **404**，可能是空目录
+- 没有找到 GA-6IWMI 的公开手册或跳线说明
+
+#### 试过但无效
+
+按真机配置组合（**W1 的 QDI i810 BIOS + Celeron Tualatin 1.3G + 128M**）跑了一次：
+POST 仍然停在 `C3`（内存初始化），黑屏。已恢复成 `6iwmi.bin`。
+
+**注意**：`6iwmi.bin` 反而能过 C3（它卡在更后面的 BootBlock 校验），
+说明这两份 BIOS 对内存初始化的要求不一样，问题不在 CPU。
