@@ -547,3 +547,37 @@ device_add_params(&w83977_device, (void *)(W83977TF | W83977_AMI | W83977_NO_NVR
 
 剩下 3 个崩的（KuDoz7 / LegenX V / Superb 4V）需要单独查 ——
 可能是南桥或 SIO 变体的选择不对。
+
+### 16.5 本轮收工状态（2026-12-12 16:40）
+
+#### 已完成的提交
+
+| 提交 | 内容 |
+| --- | --- |
+| `ce9830264` | 新增 7 块 QDI 主板（BA1 / KD7 / KuDoz7 / LegenX V / WinneX 1 / P7B / Superb 4V）|
+| `9083bfcf9` | 修正 CPU 型号名 + 解锁倍频范围 |
+
+#### 当前机器表里的 QDI 系列（共 12 块）
+
+| internal_name | 主板 | 芯片组 | 状态 |
+| --- | --- | --- | --- |
+| `qdi_advance10b` | Advance 10B/10E/10F | VIA Apollo Pro 133A | ✅ 完整可用 |
+| `qdi_brillianx3` | BrillianX III | Intel 440BX | ✅ 完整可用 |
+| `platinix2` | PlatiniX 2 | Intel 845 | ✅ 完整可用 |
+| `platinix2e` | PlatiniX 2E | Intel 845E | ✅ 完整可用 |
+| `sx2ep` | SX2EP | Intel 815EP | ✅ 完整可用 |
+| `qdi_ba1` | BA1 / BA1GV | Intel 430TX | ✅ 能启动 |
+| `qdi_kd7` | KD7 2.0 | VIA Apollo MVP3 | ✅ 能启动 |
+| `qdi_winnex1` | WinneX 1 | Intel 810 | ✅ 能启动 |
+| `qdi_p7b` | P7B / P7BL / P7BV / P7B-333 | Intel 440BX | ✅ 能启动 |
+| `qdi_kudoz7` | KuDoz 7 | VIA Apollo MVP3 | ❌ 崩溃（待查南桥）|
+| `qdi_legenxv` | LegenX V | Intel 440LX | ❌ 崩溃（待查）|
+| `qdi_superb4v` | Superb 4V | VIA Apollo VP3 | ❌ 崩溃（待查 SIO）|
+
+#### 下一轮接手要点
+
+1. **三个月崩的机型**：优先试 `via_vt82c596b_device` 替代 `via_vt82c586b_device`，
+   以及 `w83977` 的变体参数（`W83977EF` / `W83977F` / `W83977TF`）
+2. **开天 2080** 仍卡在真 BIOS 早期跳飞（见 6.22–6.34 节），
+   下一个方向是查 i810 的 SMRAM/TSEG 配置对 `0x8000-0xFFFF` 的影响
+3. BIOS 文件都在 `build/src/roms/machines/<机型>/`，原始归档在 `F:\BIOS`
