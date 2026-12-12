@@ -227,7 +227,7 @@ const machine_t machines[] = {
             .min_multi     = 1.5,
             .max_multi     = 8.0,
         },
-        .bus_flags = MACHINE_PS2_NOISA,
+        .bus_flags = MACHINE_AT,
         .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_USB | MACHINE_SOUND | MACHINE_VIDEO,
         .ram       = {
             .min = 8192,

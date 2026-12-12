@@ -1272,3 +1272,53 @@ POST 卡读到 **`SP = 0xF02B`**。
 这样 BIOS 自然会走 `1F48C` 而不用改 ROM。
 
 查 `src/device/kbc_at.c` 里 `dev->p2` 的 bit2（P2_BAT_DONE）什么时候置位。
+
+### 6.27 找到根因：机型标志 MACHINE_PS2_NOISA 导致 KBC 状态位被清（2026-12-12）
+
+#### 完整的因果链
+
+`src/device/kbc_at.c:2825`：
+
+```c
+dev->p2 = 0xcd;                          /* 0xCD = 1100 1101，bit2 = 1（BAT 完成）*/
+if (machine_has_flags_ex(MACHINE_PS2_KBC)) {
+    write_p2(dev, 0x4b);                 /* 0x4B = 0100 1011，**bit2 = 0 被清掉** */
+} else {
+    write_p2(dev, 0x8f);                 /* 0x8F = 1000 1111，bit2 = 1 保留 */
+}
+```
+
+而 `machine_table.c` 里本机型写的是：
+
+```c
+.bus_flags = MACHINE_PS2_NOISA,
+```
+
+`src/include/86box/machine.h:78`：`MACHINE_PS2_NOISA = MACHINE_PS2_AGP & ~MACHINE_AT`，
+它**包含 `MACHINE_PS2_KBC`** —— 所以走了 `0x4B` 那条，把 BAT 完成标志清掉了。
+
+**但真机是带 ISA 槽的**（淘宝描述「联想 810T GA-6IWMI **带 ISA 黑槽**」），
+本来就不该用 `PS2` 系列标志。
+
+#### 修复
+
+```c
+.bus_flags = MACHINE_AT,        /* 原来是 MACHINE_PS2_NOISA */
+```
+
+#### 效果
+
+| | 改前 | 改后 |
+| --- | --- | --- |
+| POST 卡 | `C0 C5`（停住）| `C3 0C`（**从头重走**）|
+| 最终 CS | `0xF000` | **`0x2000`**（解压镜像段）|
+| 最终 EIP | 零区 | `0x2F7C4` -> 镜像偏移 `0xF7C4`（填充区）|
+
+**流程确实换了轨道**：从 BootBlock 本体（`CS=0xF000`）跑到解压后的
+镜像段（`CS=0x2000`）。虽然还是落在填充区，但**走通了一段以前没走过的路**。
+
+#### 仍未解决
+
+`CS=0x2000` 段的内容是**主 BIOS 的解压产物**，但 `0x2F7C4` 那一带全是 `FF`。
+说明它跳进去的地址在解压产物里是空的 —— 可能是解压长度不对（我们只解了
+前 128 KB 的主块，后面还有别的块没解），或者这个段本来该由别的代码填充。
