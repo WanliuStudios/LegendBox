@@ -497,3 +497,53 @@ device_add_params(&w83977_device, (void *)(W83977TF | W83977_AMI | W83977_NO_NVR
 | `qdi_superb4v` | ❌ 崩 | 需要查 VP3 + 586B 组合 |
 
 **下一步**：修正机型表里的 CPU 范围，让程序能选到正确的 CPU 型号。
+
+### 16.4 CPU 型号与倍频修正（2026-12-12）
+
+#### 问题 1：CPU 型号名写错
+
+查 `src/cpu/cpu_table.c` 里全部 124 个型号，**根本没有 `pentium_mmx`**：
+
+| 之前写的 | 正确的 |
+| --- | --- |
+| `pentium_mmx` | **`pentium_p55c`**（`p54c` 是**没有 MMX** 的普通 Pentium）|
+| `pentium2` | `pentium2_deschutes` / `pentium2_klamath` |
+
+#### 问题 2：倍频被锁死
+
+原来 7 个机型全写成：
+
+```c
+.min_multi   = MACHINE_MULTIPLIER_FIXED,
+.max_multi   = MACHINE_MULTIPLIER_FIXED,
+```
+
+**固定倍频让程序无法匹配真实 CPU**，只能退到 OverDrive 版本
+（`pentium_mmx` 变成 `pentium_p54c_od3v`、`pentium2_deschutes` 变成 `pentium2_od`）。
+
+改成实际范围之后，CPU 型号**全部匹配成功**：
+
+| 机型 | 倍频范围 |
+| --- | --- |
+| `qdi_ba1` / `qdi_kd7` | 1.5 – 5.5 |
+| `qdi_kudoz7` | 2.0 – 5.5 |
+| `qdi_legenxv` / `qdi_p7b` | 2.0 – 5.0 |
+| `qdi_winnex1` | 3.0 – 8.0 |
+| `qdi_superb4v` | 1.5 – 4.5 |
+
+#### 修正后的结果
+
+| 机型 | 状态 | CPU 匹配 |
+| --- | --- | --- |
+| `qdi_ba1` | ✅ 能跑 | ✅ |
+| `qdi_kd7` | ✅ **从崩变活** | ✅ |
+| `qdi_kudoz7` | ❌ 崩 | ✅ |
+| `qdi_legenxv` | ❌ 崩 | ✅ |
+| `qdi_winnex1` | ✅ 能跑 | ✅ |
+| `qdi_p7b` | ✅ 能跑 | ✅ |
+| `qdi_superb4v` | ❌ 崩 | ✅ |
+
+**CPU 型号全部正确匹配，中断异常（INT=0）也全部消失了。**
+
+剩下 3 个崩的（KuDoz7 / LegenX V / Superb 4V）需要单独查 ——
+可能是南桥或 SIO 变体的选择不对。

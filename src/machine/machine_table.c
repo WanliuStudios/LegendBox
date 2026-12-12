@@ -416,8 +416,8 @@ const machine_t machines[] = {
             .max_bus     = 333333333,
             .min_voltage = 1300,
             .max_voltage = 3500,
-            .min_multi   = MACHINE_MULTIPLIER_FIXED,
-            .max_multi   = MACHINE_MULTIPLIER_FIXED
+            .min_multi   = 1.5,
+            .max_multi   = 5.5
         },
         .bus_flags = MACHINE_AT | MACHINE_BUS_USB,
         .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_GAMEPORT | MACHINE_USB,
@@ -464,8 +464,8 @@ const machine_t machines[] = {
             .max_bus     = 333333333,
             .min_voltage = 1300,
             .max_voltage = 3500,
-            .min_multi   = MACHINE_MULTIPLIER_FIXED,
-            .max_multi   = MACHINE_MULTIPLIER_FIXED
+            .min_multi   = 1.5,
+            .max_multi   = 5.5
         },
         .bus_flags = MACHINE_AT | MACHINE_BUS_USB,
         .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_GAMEPORT | MACHINE_USB,
@@ -512,8 +512,8 @@ const machine_t machines[] = {
             .max_bus     = 333333333,
             .min_voltage = 1300,
             .max_voltage = 3500,
-            .min_multi   = MACHINE_MULTIPLIER_FIXED,
-            .max_multi   = MACHINE_MULTIPLIER_FIXED
+            .min_multi   = 2.0,
+            .max_multi   = 5.5
         },
         .bus_flags = MACHINE_AT | MACHINE_BUS_USB,
         .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_GAMEPORT | MACHINE_USB,
@@ -560,8 +560,8 @@ const machine_t machines[] = {
             .max_bus     = 333333333,
             .min_voltage = 1300,
             .max_voltage = 3500,
-            .min_multi   = MACHINE_MULTIPLIER_FIXED,
-            .max_multi   = MACHINE_MULTIPLIER_FIXED
+            .min_multi   = 2.0,
+            .max_multi   = 5.0
         },
         .bus_flags = MACHINE_AT | MACHINE_BUS_USB,
         .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_GAMEPORT | MACHINE_USB,
@@ -608,8 +608,8 @@ const machine_t machines[] = {
             .max_bus     = 133333333,
             .min_voltage = 1300,
             .max_voltage = 3500,
-            .min_multi   = MACHINE_MULTIPLIER_FIXED,
-            .max_multi   = MACHINE_MULTIPLIER_FIXED
+            .min_multi   = 3.0,
+            .max_multi   = 8.0
         },
         .bus_flags = MACHINE_AT | MACHINE_BUS_USB,
         .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_GAMEPORT | MACHINE_USB,
@@ -656,8 +656,8 @@ const machine_t machines[] = {
             .max_bus     = 333333333,
             .min_voltage = 1300,
             .max_voltage = 3500,
-            .min_multi   = MACHINE_MULTIPLIER_FIXED,
-            .max_multi   = MACHINE_MULTIPLIER_FIXED
+            .min_multi   = 2.0,
+            .max_multi   = 5.0
         },
         .bus_flags = MACHINE_AT | MACHINE_BUS_USB,
         .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_GAMEPORT | MACHINE_USB,
@@ -704,8 +704,8 @@ const machine_t machines[] = {
             .max_bus     = 333333333,
             .min_voltage = 1300,
             .max_voltage = 3500,
-            .min_multi   = MACHINE_MULTIPLIER_FIXED,
-            .max_multi   = MACHINE_MULTIPLIER_FIXED
+            .min_multi   = 1.5,
+            .max_multi   = 4.5
         },
         .bus_flags = MACHINE_AT | MACHINE_BUS_USB,
         .flags     = MACHINE_IDE_DUAL | MACHINE_APM | MACHINE_ACPI | MACHINE_GAMEPORT | MACHINE_USB,
