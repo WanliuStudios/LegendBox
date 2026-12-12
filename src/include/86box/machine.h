@@ -1592,6 +1592,13 @@ extern int             machine_at_platinix2_init(const machine_t *);
 extern int             machine_at_qdi_platinix2e_init(const machine_t *);
 extern int             machine_at_qdi_sx2ep_init(const machine_t *);
 extern int             machine_at_qdi_advance10b_init(const machine_t *);
+extern int             machine_at_qdi_ba1_init(const machine_t *);
+extern int             machine_at_qdi_kd7_init(const machine_t *);
+extern int             machine_at_qdi_kudoz7_init(const machine_t *);
+extern int             machine_at_qdi_legenxv_init(const machine_t *);
+extern int             machine_at_qdi_winnex1_init(const machine_t *);
+extern int             machine_at_qdi_p7b_init(const machine_t *);
+extern int             machine_at_qdi_superb4v_init(const machine_t *);
 
 /* m_at_slota.c */
 extern int machine_at_k7m_init(const machine_t *);

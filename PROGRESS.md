@@ -437,3 +437,63 @@ POST 依然停在 `41`，屏幕显示 `BIOS ROM checksum error`。
 所以它来自**解压后的主 BIOS**（BootBlock 会把主块解压到段 `0x2000`）。
 
 **下一步**：dump `0x20000-0x30000` 的解压结果，在解压后的代码里找校验循环。
+
+## 十六、2026-12-12 新增 7 块 QDI 主板
+
+### 16.1 机型清单
+
+| internal_name | 主板 | 芯片组 | CPU 封装 | BIOS |
+| --- | --- | --- | --- | --- |
+| `qdi_ba1` | BA1 / BA1GV | Intel 430TX | SOCKET5_7 | 256 KB |
+| `qdi_kd7` | KD7 2.0 | VIA Apollo MVP3 | SOCKET5_7 | 256 KB |
+| `qdi_kudoz7` | KuDoz 7（KD7-E/333）| VIA Apollo MVP3 | SOCKET5_7 | 256 KB |
+| `qdi_legenxv` | LegenX V（P6I440LX）| Intel 440LX | SLOT1 | 256 KB |
+| `qdi_winnex1` | WinneX 1（P6I810W1）| Intel 810 | SOCKET370 | 512 KB |
+| `qdi_p7b` | P7B / P7BL / P7BV / P7B-333 | Intel 440BX | SLOT1 | 256 KB |
+| `qdi_superb4v` | Superb 4V（S4V）| VIA Apollo VP3 | SOCKET5_7 | 256 KB |
+
+BIOS 全部从 `F:\BIOS` 下的官方升级包解出，放进
+`build/src/roms/machines/<机型>/`。
+
+### 16.2 踩过的坑
+
+**1. `CPU_PKG_SOCKET7` 和 `CPU_PKG_SUPER_SOCKET7` 不存在**
+
+正确的是 **`CPU_PKG_SOCKET5_7`**（Socket 5/7 通用封装）。
+（我一开始按直觉写，编译报 undeclared 才发现。）
+
+**2. 漏了 Super I/O**
+
+参考的 440LX / 440BX 机型都有：
+
+```c
+device_add_params(&w83977_device, (void *)(W83977TF | W83977_AMI | W83977_NO_NVR));
+```
+
+**Award BIOS 需要 SIO 才能建立中断控制器**，缺了它 `INT` 全部跳 `0000:0000`。
+补上之后 `qdi_legenxv` 从崩溃变成能跑。
+
+**3. CPU 型号名写错会被自动替换**
+
+写 `pentium_mmx` / `pentium2_deschutes` 时，程序把它们替换成了
+`pentium_p54c_od3v` / `pentium2_od`（OverDrive 版）——
+说明**机型表里的 CPU 范围（`min_bus`/`max_bus`）没覆盖这些型号**。
+正确的 internal_name：
+
+- `pentium2_deschutes`、`pentium2_klamath`、`pentium2_xeon`
+- `k6_2`、`k6_2p`、`k6_3`、`k6_3p`、`k6_m6`、`k6_m7`
+- `celeron_mendocino`、`celeron_coppermine`、`celeron_covington`、`celeron_tualatin`
+
+### 16.3 当前状态
+
+| 机型 | 启动 | 备注 |
+| --- | --- | --- |
+| `qdi_ba1` | ✅ 进程存活 | 仍有 `INT 06`，CPU 被换成 OD 版 |
+| `qdi_kd7` | ❌ 崩 | 需要查 CPU / 南桥配置 |
+| `qdi_kudoz7` | ✅ | CPU 被换成 OD 版 |
+| `qdi_legenxv` | ✅ | CPU 被换成 OD 版 |
+| `qdi_winnex1` | ✅ | CPU 正常 |
+| `qdi_p7b` | ✅ | CPU 被换成 OD 版 |
+| `qdi_superb4v` | ❌ 崩 | 需要查 VP3 + 586B 组合 |
+
+**下一步**：修正机型表里的 CPU 范围，让程序能选到正确的 CPU 型号。

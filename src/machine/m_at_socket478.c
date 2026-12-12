@@ -248,3 +248,262 @@ machine_at_qdi_advance10b_init(const machine_t *model)
 
     return ret;
 }
+
+/*
+ * QDI qdi_ba1 — Intel 430TX, Socket 7
+ * ba1_v14.bin, 262144 bytes at 0xC0000.
+ */
+int
+machine_at_qdi_ba1_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/qdi_ba1/ba1_v14.bin",
+                           0x00c0000, 262144, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0C, PCI_CARD_NORMAL,      4, 1, 2, 3);
+    pci_register_slot(0x0D, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+
+    device_add(&i430tx_device);
+    device_add(&piix4e_device);
+    device_add(&sst_flash_29ee020_device);
+        device_add_params(&w83977_device, (void *) (W83977TF | W83977_AMI | W83977_NO_NVR));
+spd_register(SPD_TYPE_SDRAM, 0x7, 256);
+
+    return ret;
+}
+
+
+/*
+ * QDI qdi_kd7 — VIA Apollo MVP3, Socket 7
+ * kd7_v15.bin, 262144 bytes at 0xC0000.
+ */
+int
+machine_at_qdi_kd7_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/qdi_kd7/kd7_v15.bin",
+                           0x00c0000, 262144, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0C, PCI_CARD_NORMAL,      4, 1, 2, 3);
+    pci_register_slot(0x0D, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+
+    device_add(&via_mvp3_device);
+    device_add(&via_vt82c586b_device);
+    device_add(&sst_flash_29ee020_device);
+        device_add_params(&w83977_device, (void *) (W83977TF | W83977_AMI | W83977_NO_NVR));
+spd_register(SPD_TYPE_SDRAM, 0x7, 512);
+
+    return ret;
+}
+
+
+/*
+ * QDI qdi_kudoz7 — VIA Apollo MVP3, Super Socket 7
+ * kd7_v36.bin, 262144 bytes at 0xC0000.
+ */
+int
+machine_at_qdi_kudoz7_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/qdi_kudoz7/kd7_v36.bin",
+                           0x00c0000, 262144, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0C, PCI_CARD_NORMAL,      4, 1, 2, 3);
+    pci_register_slot(0x0D, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+
+    device_add(&via_mvp3_device);
+    device_add(&via_vt82c586b_device);
+    device_add(&sst_flash_29ee020_device);
+        device_add_params(&w83977_device, (void *) (W83977TF | W83977_AMI | W83977_NO_NVR));
+spd_register(SPD_TYPE_SDRAM, 0x7, 512);
+
+    return ret;
+}
+
+
+/*
+ * QDI qdi_legenxv — Intel 440LX, Slot 1
+ * l5_v20sl.bin, 262144 bytes at 0xC0000.
+ */
+int
+machine_at_qdi_legenxv_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/qdi_legenxv/l5_v20sl.bin",
+                           0x00c0000, 262144, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0C, PCI_CARD_NORMAL,      4, 1, 2, 3);
+    pci_register_slot(0x0D, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+
+    device_add(&i440lx_device);
+    device_add(&piix4e_device);
+    device_add(&sst_flash_29ee020_device);
+        device_add_params(&w83977_device, (void *) (W83977TF | W83977_AMI | W83977_NO_NVR));
+spd_register(SPD_TYPE_SDRAM, 0x7, 512);
+
+    return ret;
+}
+
+
+/*
+ * QDI qdi_winnex1 — Intel 810, Socket 370
+ * w1_v13s.bin, 524288 bytes at 0x80000.
+ */
+int
+machine_at_qdi_winnex1_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/qdi_winnex1/w1_v13s.bin",
+                           0x0080000, 524288, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0C, PCI_CARD_NORMAL,      4, 1, 2, 3);
+    pci_register_slot(0x0D, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+
+    device_add(&intel_810_device);
+    device_add(&intel_ich2_device);
+    device_add(&sst_flash_49lf004_device);
+        device_add_params(&w83977_device, (void *) (W83977TF | W83977_AMI | W83977_NO_NVR));
+spd_register(SPD_TYPE_SDRAM, 0x7, 256);
+
+    return ret;
+}
+
+
+/*
+ * QDI qdi_p7b — Intel 440BX, Slot 1
+ * p7b_v16.bin, 262144 bytes at 0xC0000.
+ */
+int
+machine_at_qdi_p7b_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/qdi_p7b/p7b_v16.bin",
+                           0x00c0000, 262144, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0C, PCI_CARD_NORMAL,      4, 1, 2, 3);
+    pci_register_slot(0x0D, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+
+    device_add(&i440bx_device);
+    device_add(&piix4e_device);
+    device_add(&sst_flash_29ee020_device);
+        device_add_params(&w83977_device, (void *) (W83977TF | W83977_AMI | W83977_NO_NVR));
+spd_register(SPD_TYPE_SDRAM, 0x7, 512);
+
+    return ret;
+}
+
+
+/*
+ * QDI qdi_superb4v — VIA Apollo VP3, Socket 7
+ * s4v_v12.bin, 262144 bytes at 0xC0000.
+ */
+int
+machine_at_qdi_superb4v_init(const machine_t *model)
+{
+    int ret;
+
+    ret = bios_load_linear("roms/machines/qdi_superb4v/s4v_v12.bin",
+                           0x00c0000, 262144, 0);
+
+    if (bios_only || !ret)
+        return ret;
+
+    machine_at_common_init(model);
+
+    pci_init(PCI_CONFIG_TYPE_1);
+    pci_register_slot(0x00, PCI_CARD_NORTHBRIDGE, 0, 0, 0, 0);
+    pci_register_slot(0x07, PCI_CARD_SOUTHBRIDGE, 1, 2, 3, 4);
+    pci_register_slot(0x09, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x0A, PCI_CARD_NORMAL,      2, 3, 4, 1);
+    pci_register_slot(0x0B, PCI_CARD_NORMAL,      3, 4, 1, 2);
+    pci_register_slot(0x0C, PCI_CARD_NORMAL,      4, 1, 2, 3);
+    pci_register_slot(0x0D, PCI_CARD_NORMAL,      1, 2, 3, 4);
+    pci_register_slot(0x01, PCI_CARD_AGPBRIDGE,   1, 2, 3, 4);
+
+    device_add(&via_vp3_device);
+    device_add(&via_vt82c586b_device);
+    device_add(&sst_flash_29ee020_device);
+        device_add_params(&w83977_device, (void *) (W83977TF | W83977_AMI | W83977_NO_NVR));
+spd_register(SPD_TYPE_SDRAM, 0x7, 512);
+
+    return ret;
+}
+
