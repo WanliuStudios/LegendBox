@@ -957,10 +957,10 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
        等南桥应答，POST 停在 41 不动。 */
     device_add(&intel_ich2_device);
 
-    /* Super I/O。
-       反汇编显示 BootBlock 一上电就往 0x2E/0x2F 写 72 字节配置（ITE/Winbond 的
-       LPC 配置口），但换成 W83627HF 后画面反而变黑，所以暂保持原样。 */
-    device_add(&fdc37c93x_device);
+    /* Super I/O：技嘉官方规格写明 GA-6IWMT/I 用的是
+       "Winbond W83627HF Super I/O and health chip"，配置口正是 0x2E/0x2F，
+       跟 BootBlock 反汇编里那段写 72 字节的代码对得上。 */
+    device_add(&w83627hf_device);
 
     /*
      * 显示：真机的显示核心集成在 i810T GMCH 内部，VGA BIOS 打包在主板

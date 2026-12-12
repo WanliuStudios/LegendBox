@@ -531,3 +531,45 @@ POST 仍然停在 `C3`（内存初始化），黑屏。已恢复成 `6iwmi.bin`�
 
 **注意**：`6iwmi.bin` 反而能过 C3（它卡在更后面的 BootBlock 校验），
 说明这两份 BIOS 对内存初始化的要求不一样，问题不在 CPU。
+
+
+### 6.11 官方规格（2026-12-12 通过香港节点查到）
+
+技嘉各区域站的 **GA-6IWMT (rev. 1.x)** 规格页写着同一份数据
+（`GA-6IWMI` 是它的 OEM 版本，零售版叫 `GA-6IWMT`，两者是同一块板）：
+
+```
+Chipset:
+  - Intel® 82810E HOST / AGP / SDRAM Controller Chipset
+  - FW82801BA (ICH2)
+  - Winbond W83627HF Super I/O and health chip
+  - Build-in RTL8101L Chipset
+```
+
+参考存档：
+<http://web.archive.org/web/20251205011332/https://www.gigabyte.com/Motherboard/GA-6IWMT-rev-1x>
+（存档页的规格是 JS 加载的，HTML 里抓不到正文，上面的内容来自搜索结果里
+多个区域站的规格摘要）
+
+**这份规格直接验证了两处此前的判断**：
+
+| 项目 | 之前的状态 | 官方规格 | 处理 |
+| --- | --- | --- | --- |
+| Super I/O | `fdc37c93x`（猜的）| **Winbond W83627HF**（配置口 0x2E）| ✅ 已改成 `w83627hf_device` |
+| 南桥 | 根本没有 | **FW82801BA (ICH2)** | ✅ 已加 `intel_ich2_device` |
+| 芯片组 | 82810 / 810T | **82810E** | ✅ 代码里 device ID `0x7124` 正是 82810E |
+
+反汇编里 BootBlock 往 `0x2E/0x2F` 写 72 字节寄存器那段（6.9 节），
+现在有了官方依据：**那正是 W83627HF 的 LPC 配置口**。
+
+**但改完之后 POST 仍然停在 `41`，BootBlock 依旧报 ROM 校验错**，
+所以 SIO/南桥不是校验失败的原因。
+
+### 6.12 网络访问说明
+
+- 技嘉官网对**机房 IP 段**整体 403（Akamai `edgesuite`），连首页都是，
+  香港 AWS 节点（`54.46.8.119`）同样被拒
+- `archive.org` 需要能访问境外站点；本机通过 Clash/FlClash 的
+  TUN + 全局模式可以访问
+- 用 `curl --proxy` 或 TUN 全局都行，但**别动系统代理**，
+  否则可能影响会话本身
