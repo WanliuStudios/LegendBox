@@ -369,3 +369,39 @@ opcode ff fetchdat 000000ff        ← 执行到 0xFF
 
 **下一步建议**：41 之后是 APIC 初始化，怀疑 i810 的 SMRAM / APIC 路由实现不完整。
 需要按 82810 datasheet 的 `0x70 (SMRAM)`、`0x92` 等寄存器逐项核对。
+
+
+### 6.6 Kaitian 2080：补上南桥与 Flash（2026-12-12）
+
+**找到并修掉了一个真实缺陷**：这台机器的 `init` 里只 `pci_register_slot(0x1f, PCI_CARD_SOUTHBRIDGE, …)`
+注册了南桥槽位，却**从来没有添加任何南桥器件**，也**没有 Flash 器件**。
+
+补齐后：
+
+```c
+device_add(&intel_810_device);
+device_add(&intel_ich2_device);            /* 南桥 */
+device_add(&sst_flash_49lf004_device);     /* 512 KB 固件集线器 */
+device_add(&fdc37c93x_device);             /* Super I/O */
+```
+
+效果：BootBlock 现在能把文字输出到屏幕（之前是全黑），能读到
+`Detecting floppy drive A media...`。
+
+**注意**：86Box 只有 ICH2（82801BA），没有 i810 时代的 82801AA(ICH)/82801AB(ICH0)，
+这里是用 ICH2 顶替。
+
+**仍未解决**：BootBlock 依旧判定主 BIOS 的 ROM 校验失败，于是进入恢复模式等软驱。
+以下方法全部实测过、**均无效**：
+
+| 尝试 | 结果 |
+| --- | --- |
+| `bak.bin`（另一份 Gigabyte 镜像，差 75 KB） | 同样报校验错 |
+| 把 `IMD$` 头所在的 8 KB 抹成 `0xFF` | 不变 |
+| 再把末字节调整到整片 8 位和为 0 | 不变 |
+| 跳过 128 KB 头，把 384 KB Award 块从 `0x20000` 装到 `0xA0000` | 不变（对 `≥0xA0000` 的映射本来就和原来等价） |
+| 换 QDI i810 BIOS（`W1_v13s`，无 OEM 头） | 不走恢复模式，但停在 `C3`（内存初始化） |
+
+**判断**：两份 Gigabyte 镜像都无法通过它们自己的 ROM 校验，这更像是**镜像本身的问题**
+（厂商的升级文件头混在里面 / 转储不完整），而不是模拟器能补回来的。
+下一步应该找一份**已知可用的 6IWMI 转储**再试。

@@ -952,6 +952,14 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
        它带 SMRAM/PAM/DRB 全套实现，i810t_device 是早期未完成的精简版。 */
     device_add(&intel_810_device);
 
+    /* 南桥：i810 时代是 82801AA(ICH)/82801AB(ICH0)，86Box 里只有 ICH2
+       (82801BA) 这一套实现，先挂上；PCI 0x1F 槽位若空，BIOS 会一直
+       等南桥应答，POST 停在 41 不动。 */
+    device_add(&intel_ich2_device);
+
+    /* 固件集线器：512 KB 的 BIOS 需要对应的 Flash 器件。 */
+    device_add(&sst_flash_49lf004_device);
+
     /* Super I/O。 */
     device_add(&fdc37c93x_device);
 
