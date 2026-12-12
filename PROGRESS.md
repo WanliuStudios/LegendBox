@@ -383,3 +383,57 @@ postcard_enabled = 1
 **反汇编 BootBlock 的校验代码**：入口 `F000:E000`，对应镜像偏移 `0x7E000`。
 看清它校验的区间和比较对象，而不是继续试错（已经排除的路见
 `TASK-add-machines.md` 6.6 / 6.8 节）。
+
+
+---
+
+## 十五、2026-12-12 第二批：官方规格与映射实测
+
+### 15.1 官方规格（技嘉 GA-6IWMT，GA-6IWMI 的零售版）
+
+```
+Chipset:
+  - Intel 82810E HOST / AGP / SDRAM Controller
+  - FW82801BA (ICH2)
+  - Winbond W83627HF Super I/O and health chip
+  - Build-in RTL8101L
+```
+
+这验证了两处此前的猜测：**Super I/O 是 W83627HF**（配置口 `0x2E`，与 BootBlock
+反汇编里写 72 字节寄存器的代码对得上）、**南桥是 ICH2**。机器现在按官方规格配置：
+
+| 部件 | 当前配置 |
+| --- | --- |
+| 芯片组 | `intel_810_device`（device ID `0x7124` = 82810E）|
+| 南桥 | `intel_ich2_device` |
+| Super I/O | `w83627hf_device`（原来是猜的 `fdc37c93x`）|
+| Flash | `sst_flash_49lf004_device`（提供 4 GB 顶部窗口）|
+| CPU | Celeron Tualatin 1.3 GHz（真机配置）|
+
+### 15.2 ROM 映射实测
+
+用 GDB 读内存，跟镜像文件逐字节比对：
+
+| 地址 | 内容 | 说明 |
+| --- | --- | --- |
+| `0x80000` | 全 `00` | **是 RAM，不是 ROM** |
+| `0xE0000` / `0xF0000` / `0xFFFF0` | 与文件一致 ✅ | 顶上 128 KB 正常 |
+| `0xFFF80000` | `49 4D 44 24 20 00 51 00` | **整片 512 KB 在这里可读** |
+
+`sst_add_mappings()` 里只对 `base >= 0xE0000` 建低地址映射，但每 64 KB 都会
+再映射一份到 `base | 0xFFF00000` —— 所以**要读全片只能走 4 GB 顶部窗口**。
+这也是为什么必须保留 Flash 器件。
+
+### 15.3 还没破的一环
+
+POST 依然停在 `41`，屏幕显示 `BIOS ROM checksum error`。
+
+但那条消息**很可能不是 BootBlock 打的**：
+
+- 字符串 `BIOS ROM` 全片只有一份（`0x7FBA0`）
+- 打印例程在 bootblock 偏移 `0x1963`
+- **全片没有任何 `call` / `jmp` / `push` / 数据指针指向 `0x1963`**
+
+所以它来自**解压后的主 BIOS**（BootBlock 会把主块解压到段 `0x2000`）。
+
+**下一步**：dump `0x20000-0x30000` 的解压结果，在解压后的代码里找校验循环。
