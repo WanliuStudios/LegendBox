@@ -957,6 +957,11 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
        等南桥应答，POST 停在 41 不动。 */
     device_add(&intel_ich2_device);
 
+    /* 固件集线器：BIOS 是通过它读写的。注意 sst_init() 会关掉普通 ROM 映射、
+       改从 NVR 目录下的 <machine>.bin 读内容，所以必须把镜像放过去，
+       否则 BIOS 会变成空白。 */
+    device_add(&sst_flash_49lf004_device);
+
     /* Super I/O：技嘉官方规格写明 GA-6IWMT/I 用的是
        "Winbond W83627HF Super I/O and health chip"，配置口正是 0x2E/0x2F，
        跟 BootBlock 反汇编里那段写 72 字节的代码对得上。 */
