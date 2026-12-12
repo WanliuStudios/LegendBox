@@ -516,7 +516,10 @@ POST 仍然停在 `41`，而且画面由「有文字」变成「全黑」，更�
 
 #### 官方文档情况
 
-- **gigabyte.com 的 GA-6IWMI 产品页无法访问**（返回 403 / Access Denied，有反爬）
+- **gigabyte.com 的 GA-6IWMI 产品页无法访问**：返回 Akamai 的
+  `Access Denied … errors.edgesuite.net`，是**按 IP/区域拦截**，不是普通反爬，
+  用浏览器直接打开同样被拒（已实测）。`archive.org` 在本机网络环境下也不可达
+  （没有代理）。**要拿官方手册需要能访问境外站点的网络环境。**
 - **KURIAKI BIOS 存档** <https://win.elhvb.com/supportbios.info/Archives/BIOS/T-Z/TSINGHUA%20TONGFANG/index.html>
   的目录里确实列了 `Gigabyte%20GA-6IWMI` 这一项，但点进去返回 **404**，可能是空目录
 - 没有找到 GA-6IWMI 的公开手册或跳线说明
