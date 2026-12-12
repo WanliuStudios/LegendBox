@@ -954,3 +954,60 @@ BootBlock 里就带着 LHA 解码器，位于 **bootblock 偏移 `0xDAE`（文�
 1. **`sst_init()` 会 mem_mapping_disable(&bios_mapping)** —— 挂了 Flash 器件之后
    `0x80000` 就读不到 ROM 了，所以绕过方案里**必须把 Flash 器件摘掉**
 2. `0x7E50A` 是 `jmp 0x7E52F`，补丁必须从 `0x7E52F` 开始写，否则第一条指令被跳过
+
+### 6.20 交接成功 —— 真 BIOS 跑起来了（2026-12-12）
+
+影子拷贝验证通过（GDB 读内存）：
+
+```
+0xFFFF0: ea 5b e0 00 f0 30 38 2f    <= jmp F000:E05B + "08/"   （复位向量）
+0xFE05B: e9 12 14 20 43 1b 41 77    <= 真的代码
+0xE0000: 42 73 47 05 ...            <= 解压后镜像开头
+0x80000: 42 73 47 05 ...            <= 与 ROM 一致
+```
+
+POST 轨迹显示**控制权已经交给主 BIOS**：
+
+```
+[2000:0000E538] POST: C5 C3      <= 我们的补丁（影子拷贝后）
+[F000:000043E0] POST: C0 C5      <= 新地址！主 BIOS 在跑
+```
+
+`F000:E0xx` 是 BootBlock，`F000:43E0` 是主 BIOS —— 地址段完全不同。
+
+#### 主 BIOS 的第一段（解压镜像 0x143D6）
+
+```asm
+143d8: mov ax,cs
+143da: mov ss,ax
+143dc: mov al,0xC0
+143de: out 0x80,al        ; POST C0
+143e0: mov sp,0xF80B
+143e3: jmp 0x1F600        ; 跳到解压镜像偏移 0x1F600
+```
+
+#### 0x1F600：PCI 配置表初始化
+
+```asm
+1f600: shl esp,0x10
+1f604: xor al,al
+1f606: mov dx,0x4D0 ; out al,dx     ; 写 0x4D0 = 0
+1f60a: inc dl      ; out al,dx      ; 写 0x4D1 = 0
+1f60d: mov si,0xF684                ; 表在 0x1F684..0x1F6FC（30 项）
+1f610: mov cx,cs:(si)               ; PCI 配置地址
+1f613: mov sp,0xF619                ; 用 SP 当返回地址（老式调用）
+1f616: jmp 0x1F76C                  ; PCI 配置读
+1f76c: cmp ch,0xFF ; jne 1f774
+1f774: mov eax,0x80000000 ; or eax,cx
+1f777: out 0xCF8,eax ; in al,0xCFC  ; 读一个字节
+```
+
+回来之后 `and al,cs:[si+2]` / `or al,cs:[si+3]` / 写回，然后 `add si,4` 循环。
+
+**现在就卡在这里**：POST 只到 C0，没有后续码，也没有 opcode 异常。
+
+#### 下一步
+
+1. 确认是卡在 0x4D0/0x4D1 的写，还是 PCI 表循环
+2. `0x4D0/0x4D1` 不是标准端口，可能是这块 OEM 板自己的东西
+3. 也可以直接在 0x1F634（循环结束处）埋 POST 码，看它有没有走完 30 项
