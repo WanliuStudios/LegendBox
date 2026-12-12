@@ -964,6 +964,9 @@ machine_lenovo_kaitian_2080_init(const machine_t *model)
        等南桥应答，POST 停在 41 不动。 */
     device_add(&intel_ich2_device);
 
+    /* 固件集线器：真 BIOS 的 chipset 初始化会探测 FWH 接口。 */
+    device_add(&sst_flash_49lf004_device);
+
     /* Super I/O：技嘉官方规格写明 GA-6IWMT/I 用的是
        "Winbond W83627HF Super I/O and health chip"，配置口正是 0x2E/0x2F，
        跟 BootBlock 反汇编里那段写 72 字节的代码对得上。 */

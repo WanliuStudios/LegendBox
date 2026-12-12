@@ -606,7 +606,9 @@ sst_init(const device_t *info)
 
     sprintf(flash_path, "%s.bin", machine_get_nvr_name_ex(machine));
 
-    mem_mapping_disable(&bios_mapping);
+    /* 原来这里会把普通 ROM 映射整段关掉，导致 Flash 器件一挂上，
+       0x80000 就再也读不到 BIOS 了（开天 2080 的绕过流程要从那儿影子拷贝）。
+       只关高地址映射，低地址的 0x80000-0xDFFFF 保留给 ROM。 */
     mem_mapping_disable(&bios_high_mapping);
 
     dev->array = (uint8_t *) calloc(1, biosmask + 1);
