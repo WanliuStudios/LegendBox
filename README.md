@@ -42,6 +42,7 @@ $env:MSYSTEM_PREFIX='C:/msys64/mingw64'
 
 > **接手这个项目的 AI / 新加入的人：**
 > 
+> - **[HANDOFF.md](HANDOFF.md)** —— 给下一个 AI 的接手书（一页纸）
 > - **[CHEATSHEET.md](CHEATSHEET.md)** —— 一页纸速查（赶时间看这个）
 > - **[QUICKSTART.md](QUICKSTART.md)** —— 上手指南（编译、坑、加机型流程）
 > - **[PROGRESS.md](PROGRESS.md)** —— 开发进度（最新在最下面）
